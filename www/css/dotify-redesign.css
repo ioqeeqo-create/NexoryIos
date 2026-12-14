@@ -323,6 +323,110 @@ body[data-dotify-theme='amoled'] .settings-switch {
   padding: 8px 12px 10px !important;
   z-index: 60 !important;
 }
+#mini-player[data-mini-style='standard'] {
+  left: 0 !important;
+  right: 0 !important;
+  max-width: none !important;
+  border-radius: 18px 18px 0 0 !important;
+  bottom: calc(env(safe-area-inset-bottom, 10px) + 66px) !important;
+}
+#mini-player[data-mini-style='minimal'] {
+  max-width: 340px !important;
+  padding: 6px 10px 8px !important;
+  border-radius: 999px !important;
+}
+#mini-player .mini-cover-wrap {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+#mini-player #mini-prev,
+#mini-player #mini-next {
+  display: none !important;
+}
+#mini-player .mini-controls {
+  gap: 6px !important;
+}
+#mini-player #dotify-mini-add,
+#mini-player #mini-play {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+}
+#mini-player #mini-play svg,
+#mini-player #dotify-mini-add svg {
+  color: #ffffff !important;
+}
+#mini-player #mini-play svg {
+  fill: #ffffff !important;
+}
+
+/* Toast notifications above two-tier dock */
+#toast {
+  bottom: calc(env(safe-area-inset-bottom, 10px) + 156px) !important;
+  z-index: 95 !important;
+}
+
+/* Seek bar styles & visual previews */
+.dotify-seek-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.dotify-seek-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+.dotify-seek-card.is-active {
+  border-color: #ffffff;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+.dotify-seek-prev {
+  display: block;
+  width: 100%;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  position: relative;
+  overflow: hidden;
+}
+.dotify-seek-prev i {
+  display: block;
+  width: 58%;
+  height: 100%;
+  background: #ffffff;
+  border-radius: 6px;
+}
+.dotify-seek-prev--thin { height: 3px; margin: 4px 0; }
+.dotify-seek-prev--smooth i { background: linear-gradient(90deg, rgba(255,255,255,0.4), #ffffff); }
+.dotify-seek-prev--wavy { background: repeating-linear-gradient(90deg, rgba(255,255,255,0.25) 0 4px, transparent 4px 7px); }
+.dotify-seek-prev--shimmer i { background: linear-gradient(90deg, #c084fc, #ffffff, #38bdf8); }
+.dotify-seek-prev--wave { height: 14px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.2) 0 3px, transparent 3px 6px); }
+.dotify-seek-prev--live i { background: linear-gradient(90deg, #ffffff, #e879f9); }
+
+body[data-seek-style='thin'] #waveform { height: 4px !important; opacity: 0.7; }
+body[data-seek-style='smooth'] #waveform { border-radius: 999px; filter: blur(0.4px); }
+body[data-seek-style='shimmer'] #waveform { filter: drop-shadow(0 0 8px rgba(192, 132, 252, 0.55)); }
+body[data-seek-style='live'] #waveform { animation: dotifyPulseBg 2.4s ease-in-out infinite alternate; }
+.dotify-wave-chars {
+  margin-bottom: 12px;
+  justify-content: center;
+}
 .dotify-mini-progress {
   position: absolute;
   left: 12px;

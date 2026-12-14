@@ -282,6 +282,47 @@
             </div>
           </div>
           <div class="settings-group">
+            <h3 class="settings-label">Стиль мини-плеера</h3>
+            <div class="dotify-chip-row" id="dotify-mini-style-picks">
+              <button type="button" class="dotify-chip is-active" data-mini-style-pick="capsule">Капсула</button>
+              <button type="button" class="dotify-chip" data-mini-style-pick="standard">Стандартный</button>
+              <button type="button" class="dotify-chip" data-mini-style-pick="minimal">Минимализм</button>
+            </div>
+          </div>
+          <div class="settings-group">
+            <h3 class="settings-label">Стиль ползунка перемотки</h3>
+            <div class="dotify-seek-grid" id="dotify-seek-style-picks">
+              <button type="button" class="dotify-seek-card is-active" data-seek-style-pick="classic">
+                <span class="dotify-seek-prev dotify-seek-prev--classic"><i></i></span>
+                <span>Классический</span>
+              </button>
+              <button type="button" class="dotify-seek-card" data-seek-style-pick="thin">
+                <span class="dotify-seek-prev dotify-seek-prev--thin"><i></i></span>
+                <span>Тонкий</span>
+              </button>
+              <button type="button" class="dotify-seek-card" data-seek-style-pick="smooth">
+                <span class="dotify-seek-prev dotify-seek-prev--smooth"><i></i></span>
+                <span>Плавный</span>
+              </button>
+              <button type="button" class="dotify-seek-card" data-seek-style-pick="wavy">
+                <span class="dotify-seek-prev dotify-seek-prev--wavy"><i></i></span>
+                <span>Волнистый</span>
+              </button>
+              <button type="button" class="dotify-seek-card" data-seek-style-pick="shimmer">
+                <span class="dotify-seek-prev dotify-seek-prev--shimmer"><i></i></span>
+                <span>Переливы</span>
+              </button>
+              <button type="button" class="dotify-seek-card" data-seek-style-pick="wave">
+                <span class="dotify-seek-prev dotify-seek-prev--wave"><i></i></span>
+                <span>Волновой</span>
+              </button>
+              <button type="button" class="dotify-seek-card" data-seek-style-pick="live">
+                <span class="dotify-seek-prev dotify-seek-prev--live"><i></i></span>
+                <span>Живая волна</span>
+              </button>
+            </div>
+          </div>
+          <div class="settings-group">
             <h3 class="settings-label">Стекло док-бара</h3>
             <label class="dotify-range-row">
               <span>Blur: <strong id="dotify-blur-val">28px</strong></span>
@@ -741,7 +782,12 @@
     <div class="sheet__panel sheet__panel--list sheet__panel--wave-mood safe-bottom">
       <div class="sheet__grabber" aria-hidden="true"></div>
       <h2 class="sheet__title">Настроение волны</h2>
-      <p class="sheet__hint">Выбери настроение для «Моей волны»</p>
+      <p class="sheet__hint">Характер и настроение «Моей волны»</p>
+      <div class="dotify-chip-row dotify-wave-chars" id="dotify-wave-character">
+        <button type="button" class="dotify-chip is-active" data-wave-char="familiar">Знакомое</button>
+        <button type="button" class="dotify-chip" data-wave-char="mixed">Вперемешку</button>
+        <button type="button" class="dotify-chip" data-wave-char="new">Новое</button>
+      </div>
       <div class="wave-mood-sheet-list" id="wave-mood-sheet-list" role="listbox" aria-label="Настроение волны"></div>
     </div>
   </div>

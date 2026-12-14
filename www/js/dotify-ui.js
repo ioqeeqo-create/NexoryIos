@@ -7,6 +7,9 @@
     alpha: 'nexory:dotify:alpha',
     fpMode: 'nexory:dotify:fpMode',
     fpBg: 'nexory:dotify:fpBg',
+    miniStyle: 'nexory:dotify:miniStyle',
+    seekStyle: 'nexory:dotify:seekStyle',
+    waveChar: 'nexory:dotify:waveChar',
   };
 
   const FONTS = {
@@ -99,6 +102,37 @@
     });
   }
 
+  function applyMiniStyle(style) {
+    const mp = document.getElementById('mini-player');
+    if (mp) mp.dataset.miniStyle = style;
+    localStorage.setItem(K.miniStyle, style);
+    document.querySelectorAll('[data-mini-style-pick]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.miniStylePick === style);
+    });
+  }
+
+  function applySeekStyle(style) {
+    document.body.dataset.seekStyle = style;
+    localStorage.setItem(K.seekStyle, style);
+    document.querySelectorAll('[data-seek-style-pick]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.seekStylePick === style);
+    });
+  }
+
+  function applyWaveChar(ch) {
+    localStorage.setItem(K.waveChar, ch);
+    document.querySelectorAll('[data-wave-char]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.waveChar === ch);
+    });
+    try {
+      if (typeof Store !== 'undefined' && typeof Store.patch === 'function') {
+        Store.patch({ waveCharacter: ch });
+      }
+    } catch {
+      // Ignore if Store does not support waveCharacter
+    }
+  }
+
   function startWaveCanvas() {
     const canvas = document.getElementById('dotify-wave-canvas');
     if (!canvas) return;
@@ -111,6 +145,8 @@
     let rippleX = 0.5;
     let rippleY = 0.5;
     let moved = false;
+    let holdFired = false;
+    let holdTimer = null;
     const audio = document.getElementById('audio');
 
     const triggerRipple = (clientX, clientY, strong = false) => {
@@ -119,31 +155,54 @@
         rippleX = (clientX - rect.left) / rect.width;
         rippleY = (clientY - rect.top) / rect.height;
       }
-      rippleStrength = strong ? 1.4 : 0.9;
+      rippleStrength = strong ? 1.35 : 0.85;
       if (strong && wrap) {
         wrap.classList.add('is-bouncing');
         setTimeout(() => wrap.classList.remove('is-bouncing'), 180);
       }
     };
 
+    const clearHold = () => {
+      if (holdTimer) {
+        clearTimeout(holdTimer);
+        holdTimer = null;
+      }
+    };
+
     canvas.addEventListener('pointerdown', (e) => {
       moved = false;
+      holdFired = false;
       triggerRipple(e.clientX, e.clientY, true);
-      haptic('MEDIUM');
+      haptic('LIGHT');
+      clearHold();
+      holdTimer = setTimeout(() => {
+        holdFired = true;
+        haptic('MEDIUM');
+        document.getElementById('wave-mood-trigger')?.click();
+      }, 420);
     });
 
     canvas.addEventListener('pointermove', (e) => {
       if (e.buttons > 0) {
         moved = true;
+        clearHold();
         triggerRipple(e.clientX, e.clientY, false);
       }
     });
 
+    canvas.addEventListener('pointerup', clearHold);
+    canvas.addEventListener('pointercancel', clearHold);
+
     canvas.addEventListener('click', () => {
-      if (!moved) {
+      if (!moved && !holdFired) {
         document.getElementById('btn-wave-play')?.click();
       }
     });
+
+    const smoothstep = (e0, e1, x) => {
+      const v = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+      return v * v * (3 - 2 * v);
+    };
 
     function frame() {
       const w = canvas.width;
@@ -151,96 +210,63 @@
       ctx.clearRect(0, 0, w, h);
 
       const playing = audio && !audio.paused;
-      t += playing ? 0.042 : 0.016;
+      t += playing ? 0.045 : 0.015;
       rippleStrength *= 0.91;
 
-      // 3D perspective halftone dot-matrix blob (main cloud + right accent cluster)
-      const cx = w * 0.45;
-      const cy = h * 0.48;
-      const baseR = Math.min(w, h) * 0.42;
-      const pts = [];
+      // 2D Terminal Dot-Matrix Circle: uniform white dots in center, smoothly shrinking & slightly greying at edges
+      const cols = 30;
+      const rows = 20;
+      const cellW = w / cols;
+      const cellH = h / rows;
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const maxR = Math.min(w, h) * 0.44;
+      const dotMax = Math.min(cellW, cellH) * 0.36;
 
-      const latSteps = 18;
-      const lonSteps = 26;
-      for (let i = 1; i < latSteps; i++) {
-        const phi = (i / latSteps) * Math.PI;
-        const sinP = Math.sin(phi);
-        const cosP = Math.cos(phi);
-        for (let j = 0; j < lonSteps; j++) {
-          const theta = (j / lonSteps) * Math.PI * 2 + t * 0.35;
-          const x0 = sinP * Math.cos(theta);
-          const y0 = cosP;
-          const z0 = sinP * Math.sin(theta);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const px = (c + 0.5) * cellW;
+          const py = (r + 0.5) * cellH;
+          const dx = px - cx;
+          const dy = py - cy;
+          const angle = Math.atan2(dy, dx);
 
-          // Organic multi-lobe displacement (like Dotify 3D wave)
-          const lobe =
-            0.22 * Math.sin(x0 * 3.1 + t * 1.4) * Math.cos(y0 * 2.4 - t * 0.9) +
-            0.14 * Math.sin(z0 * 3.6 - t * 1.1) +
-            (playing ? 0.1 * Math.sin((x0 + y0) * 5 + t * 3.2) : 0);
+          // Gentle organic edge breathing
+          const edgeWave =
+            1 +
+            0.07 * Math.sin(angle * 3 + t * 1.4) +
+            0.04 * Math.cos(angle * 5 - t * 1.1) +
+            (playing ? 0.06 * Math.sin(angle * 2 + t * 2.8) : 0);
 
-          const r = baseR * (1 + lobe);
-          const x3 = x0 * r * 1.18;
-          const y3 = y0 * r * 0.88;
-          const z3 = z0 * r;
+          const normDist = Math.sqrt(dx * dx + dy * dy) / (maxR * edgeWave);
+          if (normDist > 1.02) continue;
 
-          const persp = 280 / (280 - z3);
-          const sx = cx + x3 * persp;
-          const sy = cy + y3 * persp;
+          // Center (0..0.52): uniform size; Edges (0.52..1.02): smoothly shrink
+          const edgeFalloff = 1 - smoothstep(0.52, 1.02, normDist);
 
-          const u = sx / w;
-          const v = sy / h;
-          const dx = u - rippleX;
-          const dy = v - rippleY;
-          const rDist = Math.sqrt(dx * dx + dy * dy);
+          // Touch ripple across 2D grid
+          const u = px / w;
+          const v = py / h;
+          const rdx = u - rippleX;
+          const rdy = v - rippleY;
+          const rDist = Math.sqrt(rdx * rdx + rdy * rdy);
           const shock =
             rippleStrength > 0.02
-              ? Math.sin(rDist * 20 - (1.4 - rippleStrength) * 9) * rippleStrength * 0.55
+              ? Math.sin(rDist * 22 - (1.35 - rippleStrength) * 9) * rippleStrength * 0.32
               : 0;
 
-          const depth = (z0 + 1) * 0.5;
-          if (depth > 0.12) {
-            pts.push({
-              x: sx + shock * 5,
-              y: sy + shock * 5,
-              z: z3,
-              r: Math.max(0.9, (1.1 + depth * 2.65) * (1 + shock * 0.4)),
-              a: Math.max(0.12, Math.min(0.96, 0.18 + depth * 0.78)),
-            });
-          }
-        }
-      }
+          const radius = Math.max(0.55, dotMax * (0.18 + 0.82 * edgeFalloff) * (1 + shock));
 
-      // Secondary small halftone cluster on the bottom-right (as in Dotify)
-      const scx = w * 0.88;
-      const scy = h * 0.78;
-      const sr = baseR * 0.32;
-      for (let i = 1; i < 8; i++) {
-        const phi = (i / 8) * Math.PI;
-        for (let j = 0; j < 12; j++) {
-          const theta = (j / 12) * Math.PI * 2 - t * 0.45;
-          const z0 = Math.sin(phi) * Math.sin(theta);
-          if (z0 > -0.2) {
-            const x3 = Math.sin(phi) * Math.cos(theta) * sr;
-            const y3 = Math.cos(phi) * sr;
-            const depth = (z0 + 1) * 0.5;
-            pts.push({
-              x: scx + x3,
-              y: scy + y3,
-              z: z0 * sr,
-              r: Math.max(0.8, 0.9 + depth * 2.0),
-              a: Math.max(0.12, Math.min(0.85, 0.15 + depth * 0.65)),
-            });
-          }
-        }
-      }
+          // Color channel: pure white in center, slightly greyer only on outer/distant edges (very little grey)
+          const farFactor = smoothstep(0.62, 1.02, normDist);
+          const ch = Math.round(255 - farFactor * 58); // 255 -> ~197
+          const alpha = Math.max(0.22, Math.min(0.98, 0.25 + 0.73 * edgeFalloff));
 
-      pts.sort((a, b) => a.z - b.z);
-      for (let k = 0; k < pts.length; k++) {
-        const p = pts[k];
-        ctx.fillStyle = `rgba(255, 255, 255, ${p.a.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
+          ctx.fillStyle = `rgba(${ch}, ${ch}, ${ch}, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       requestAnimationFrame(frame);
@@ -315,6 +341,37 @@
     applyGlass(localStorage.getItem(K.blur) || '28', localStorage.getItem(K.alpha) || '72');
     applyPlayerMode(localStorage.getItem(K.fpMode) || 'large');
     applyPlayerBg(localStorage.getItem(K.fpBg) || 'blob');
+    applyMiniStyle(localStorage.getItem(K.miniStyle) || 'capsule');
+    applySeekStyle(localStorage.getItem(K.seekStyle) || 'classic');
+    applyWaveChar(localStorage.getItem(K.waveChar) || 'familiar');
+
+    document.getElementById('btn-wave-title')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      haptic('LIGHT');
+      document.getElementById('wave-mood-trigger')?.click();
+    });
+
+    document.querySelectorAll('[data-wave-char]').forEach((b) => {
+      b.addEventListener('click', () => {
+        haptic('SELECTION');
+        applyWaveChar(b.dataset.waveChar);
+      });
+    });
+
+    document.querySelectorAll('[data-mini-style-pick]').forEach((b) => {
+      b.addEventListener('click', () => {
+        haptic('SELECTION');
+        applyMiniStyle(b.dataset.miniStylePick);
+      });
+    });
+
+    document.querySelectorAll('[data-seek-style-pick]').forEach((b) => {
+      b.addEventListener('click', () => {
+        haptic('SELECTION');
+        applySeekStyle(b.dataset.seekStylePick);
+      });
+    });
 
     document.querySelectorAll('[data-dotify-theme-pick]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -391,15 +448,25 @@
 
     const syncLibraryEmpty = (tabId) => {
       if (!emptyDuck || !libGrid) return;
-      const isImport = tabId === 'import';
+      const activeTab =
+        tabId ||
+        document.querySelector('[data-lib-filter].is-active')?.dataset.libFilter ||
+        'all';
+      const isImport = activeTab === 'import';
       if (importPanel) importPanel.hidden = !isImport;
       if (isImport) {
         emptyDuck.hidden = true;
         return;
       }
       const hasItems = libGrid.children.length > 0;
-      emptyDuck.hidden = hasItems && tabId !== 'albums';
+      emptyDuck.hidden = hasItems;
     };
+
+    if (libGrid) {
+      const obs = new MutationObserver(() => syncLibraryEmpty());
+      obs.observe(libGrid, { childList: true });
+      syncLibraryEmpty();
+    }
 
     document.querySelectorAll('[data-lib-filter]').forEach((b) => {
       b.addEventListener('click', () => {
