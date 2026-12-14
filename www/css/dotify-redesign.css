@@ -956,26 +956,61 @@ body.wave-mood-sheet-open #tab-bar {
 
 /* Full Player 1:1 Dotify Redesign */
 #full-player .full-player__bg {
-  backdrop-filter: blur(48px) brightness(0.45) !important;
-  -webkit-backdrop-filter: blur(48px) brightness(0.45) !important;
+  backdrop-filter: blur(48px) brightness(0.32) !important;
+  -webkit-backdrop-filter: blur(48px) brightness(0.32) !important;
+}
+#full-player .full-player__bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.22) 0%,
+    rgba(0, 0, 0, 0.62) 50%,
+    rgba(0, 0, 0, 0.94) 100%
+  );
+  pointer-events: none;
 }
 #full-player .full-player__sheet {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding-top: calc(env(safe-area-inset-top, 20px) + 8px);
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  padding-top: calc(env(safe-area-inset-top, 20px) + 8px) !important;
+  padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 14px) !important;
 }
 #full-player .fp-header {
   position: relative;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: auto;
+  z-index: 6;
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 0 !important;
 }
-#full-player .fp-header__btn {
+#full-player .fp-stack {
+  flex: 1 !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+}
+#full-player .fp-cover-block {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  margin-top: auto !important;
+}
+#full-player #full-lyrics-btn,
+#full-player .fp-cover-btn {
+  display: none !important;
+}
+#full-player .fp-header .icon-btn,
+#full-player #full-close,
+#full-player #dotify-fp-more {
   background: transparent !important;
+  background-color: transparent !important;
   border: none !important;
   box-shadow: none !important;
   color: #ffffff !important;
@@ -988,10 +1023,10 @@ body.wave-mood-sheet-open #tab-bar {
   gap: 8px;
   padding: 5px 12px 5px 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(20, 20, 26, 0.55) !important;
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
@@ -1009,14 +1044,14 @@ body.wave-mood-sheet-open #tab-bar {
   right: 0 !important;
   width: 100% !important;
   max-width: none !important;
-  height: 56vh !important;
+  height: 58vh !important;
   margin: 0 !important;
   border-radius: 0 !important;
   border: none !important;
   z-index: 1 !important;
   pointer-events: none;
-  mask-image: linear-gradient(to bottom, #000 46%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 46%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 48%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 48%, transparent 100%);
 }
 #full-player[data-fp-mode='large'] .full-cover-art {
   width: 100% !important;
@@ -1029,7 +1064,7 @@ body.wave-mood-sheet-open #tab-bar {
 #full-player[data-fp-mode='large'] .fp-controls-panel,
 #full-player[data-fp-mode='large'] .dotify-fp-pills-split {
   position: relative;
-  z-index: 4;
+  z-index: 5;
 }
 #full-player[data-fp-mode='vinyl'] .full-cover-art {
   border-radius: 50% !important;
@@ -1041,15 +1076,22 @@ body.wave-mood-sheet-open #tab-bar {
 #full-player[data-fp-mode='vinyl'].is-playing .full-cover-art {
   animation-play-state: running;
 }
+#full-player .fp-meta {
+  text-align: center !important;
+  align-items: center !important;
+  margin-bottom: 10px !important;
+}
 #full-player .fp-title {
   font-family: var(--dotify-font) !important;
   font-size: 24px !important;
   font-weight: 700 !important;
   color: #ffffff !important;
+  text-align: center !important;
 }
 .dotify-fp-artist-row {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   margin-top: 6px;
 }
