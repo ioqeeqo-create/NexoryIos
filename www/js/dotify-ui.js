@@ -35,16 +35,17 @@
 
   function applyTheme(id) {
     document.body.dataset.dotifyTheme = id;
+    document.body.classList.toggle('theme-light', id === 'light');
     localStorage.setItem(K.theme, id);
     document.querySelectorAll('[data-dotify-theme-pick]').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.dotifyThemePick === id);
     });
-    if (typeof Theme !== 'undefined' && typeof Theme.setTheme === 'function') {
+    if (typeof Theme !== 'undefined' && typeof Theme.apply === 'function') {
       const mapped = id === 'track' ? 'dark' : id;
       try {
-        Theme.setTheme(mapped);
+        Theme.apply(mapped);
       } catch {
-        // Ignore if Theme uses a different setter name
+        // Ignore if Theme.apply fails
       }
     }
   }
@@ -117,6 +118,12 @@
     document.querySelectorAll('[data-seek-style-pick]').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.seekStylePick === style);
     });
+    if (typeof Player !== 'undefined' && typeof Player.drawWaveform === 'function') {
+      const audio = document.getElementById('audio');
+      const d = audio?.duration || 0;
+      const ratio = d > 0 ? (audio?.currentTime || 0) / d : 0.35;
+      Player.drawWaveform(ratio);
+    }
   }
 
   function applyWaveChar(ch) {
@@ -474,15 +481,24 @@
       if (importPanel) importPanel.hidden = !isImport;
       if (isImport) {
         emptyDuck.hidden = true;
+        emptyDuck.style.display = 'none';
         return;
       }
-      const hasItems = libGrid.children.length > 0;
-      emptyDuck.hidden = hasItems;
+      const realCards = Array.from(libGrid.children).filter(
+        (el) => !el.classList.contains('empty-hint') && !el.classList.contains('empty-state'),
+      );
+      const likesNum = parseInt(document.getElementById('likes-count')?.textContent || '0', 10) || 0;
+      const hasContent = realCards.length > 0 || (activeTab === 'all' && likesNum > 0);
+      emptyDuck.hidden = hasContent;
+      emptyDuck.style.display = hasContent ? 'none' : 'flex';
     };
 
     if (libGrid) {
       const obs = new MutationObserver(() => syncLibraryEmpty());
-      obs.observe(libGrid, { childList: true });
+      obs.observe(libGrid, { childList: true, subtree: true });
+      const likesEl = document.getElementById('likes-count');
+      if (likesEl) obs.observe(likesEl, { childList: true, characterData: true, subtree: true });
+      obs.observe(document.body, { attributes: true, attributeFilter: ['data-screen'] });
       syncLibraryEmpty();
     }
 
@@ -577,6 +593,26 @@
           requestAnimationFrame(drawDuck);
         });
     }
+
+    // Live / shimmer waveform animation loop when FullPlayer is open
+    const tickWaveform = () => {
+      const fp = document.getElementById('full-player');
+      const st = document.body.dataset.seekStyle;
+      const audio = document.getElementById('audio');
+      if (
+        fp &&
+        !fp.hidden &&
+        (st === 'live' || st === 'shimmer') &&
+        audio &&
+        !audio.paused &&
+        typeof Player?.drawWaveform === 'function'
+      ) {
+        const d = audio.duration || 0;
+        Player.drawWaveform(d > 0 ? (audio.currentTime || 0) / d : 0);
+      }
+      requestAnimationFrame(tickWaveform);
+    };
+    requestAnimationFrame(tickWaveform);
 
     bindHaptics();
     startWaveCanvas();

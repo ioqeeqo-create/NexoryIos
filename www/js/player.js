@@ -93,8 +93,80 @@ const Player = (() => {
     const centerY = h / 2
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--wave-played').trim() || '#ffffff'
     const unplayed = getComputedStyle(document.documentElement).getPropertyValue('--wave-unplayed').trim() || 'rgba(255,255,255,0.24)'
+    const themeAccent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#c084fc'
+    const seekStyle = document.body?.dataset?.seekStyle || 'wave'
+
+    if (seekStyle === 'classic' || seekStyle === 'thin' || seekStyle === 'smooth' || seekStyle === 'shimmer') {
+      const barH = seekStyle === 'thin' ? 2 : seekStyle === 'smooth' || seekStyle === 'shimmer' ? 10 : 5
+      const y = centerY - barH / 2
+      const fillW = Math.max(0, Math.min(w, w * waveformRatio))
+
+      ctx.fillStyle = unplayed
+      ctx.beginPath()
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(0, y, w, barH, barH / 2)
+      else ctx.rect(0, y, w, barH)
+      ctx.fill()
+
+      if (fillW > 0) {
+        if (seekStyle === 'smooth') {
+          const g = ctx.createLinearGradient(0, 0, w, 0)
+          g.addColorStop(0, 'rgba(255,255,255,0.55)')
+          g.addColorStop(1, accent)
+          ctx.fillStyle = g
+        } else if (seekStyle === 'shimmer') {
+          const phase = (Date.now() * 0.0006) % 1
+          const g = ctx.createLinearGradient(0, 0, w, 0)
+          g.addColorStop(0, themeAccent)
+          g.addColorStop(Math.max(0.05, Math.min(0.95, phase)), '#ffffff')
+          g.addColorStop(1, themeAccent)
+          ctx.fillStyle = g
+        } else {
+          ctx.fillStyle = accent
+        }
+        ctx.beginPath()
+        if (typeof ctx.roundRect === 'function') ctx.roundRect(0, y, fillW, barH, barH / 2)
+        else ctx.rect(0, y, fillW, barH)
+        ctx.fill()
+      }
+
+      if (seekStyle === 'classic') {
+        const kx = Math.max(7, Math.min(w - 7, fillW))
+        ctx.fillStyle = accent
+        ctx.beginPath()
+        ctx.arc(kx, centerY, 7, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      return
+    }
+
+    if (seekStyle === 'wavy') {
+      const amp = Math.min(8, h * 0.24)
+      const splitX = w * waveformRatio
+      const drawWavePath = (xStart, xEnd, strokeColor) => {
+        if (xEnd <= xStart) return
+        ctx.strokeStyle = strokeColor
+        ctx.lineWidth = 3
+        ctx.lineCap = 'round'
+        ctx.beginPath()
+        for (let x = xStart; x <= xEnd; x += 3) {
+          const y = centerY + Math.sin(x * 0.085) * amp
+          if (x === xStart) ctx.moveTo(x, y)
+          else ctx.lineTo(x, y)
+        }
+        ctx.stroke()
+      }
+      drawWavePath(0, w, unplayed)
+      drawWavePath(0, splitX, accent)
+      return
+    }
+
+    const isLive = seekStyle === 'live' && audio && !audio.paused
+    const livePhase = isLive ? Date.now() * 0.006 : 0
     for (let i = 0; i < bars; i++) {
-      const norm = waveformHeights[i]
+      const baseNorm = waveformHeights[i]
+      const norm = isLive
+        ? Math.max(0.14, Math.min(1, baseNorm * (0.65 + 0.45 * Math.abs(Math.sin(livePhase + i * 0.42)))))
+        : baseNorm
       const totalH = Math.max(3, norm * (h - 8))
       const x = i * bw + (bw - barW) * 0.5
       const y = centerY - totalH / 2
