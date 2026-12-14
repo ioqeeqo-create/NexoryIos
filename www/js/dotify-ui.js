@@ -461,8 +461,14 @@
     };
 
     const closeSettingsSub = () => {
-      if (settingsMenu) settingsMenu.hidden = false;
-      if (settingsHead) settingsHead.hidden = false;
+      if (settingsMenu) {
+        settingsMenu.hidden = false;
+        settingsMenu.style.display = 'flex';
+      }
+      if (settingsHead) {
+        settingsHead.hidden = false;
+        settingsHead.style.display = '';
+      }
       if (subHeader) subHeader.hidden = true;
       if (paneCustom) paneCustom.hidden = true;
       if (paneServices) paneServices.hidden = true;
@@ -473,8 +479,14 @@
 
     const openSettingsSub = (id) => {
       haptic('LIGHT');
-      if (settingsMenu) settingsMenu.hidden = true;
-      if (settingsHead) settingsHead.hidden = true;
+      if (settingsMenu) {
+        settingsMenu.hidden = true;
+        settingsMenu.style.display = 'none';
+      }
+      if (settingsHead) {
+        settingsHead.hidden = true;
+        settingsHead.style.display = 'none';
+      }
       if (subHeader) subHeader.hidden = false;
       if (subTitle) subTitle.textContent = SUB_TITLES[id] || 'Настройки';
       if (id === 'services') {
@@ -551,6 +563,23 @@
       const drawer = document.getElementById('dotify-fp-drawer');
       if (drawer) drawer.hidden = !drawer.hidden;
     });
+    document.getElementById('dotify-fp-more')?.addEventListener('click', () => {
+      haptic('LIGHT');
+      const drawer = document.getElementById('dotify-fp-drawer');
+      if (drawer) drawer.hidden = !drawer.hidden;
+    });
+    const coverA = document.getElementById('full-cover-a');
+    if (coverA) {
+      const syncArts = () => {
+        const src = coverA.getAttribute('src');
+        if (!src) return;
+        ['dotify-fp-pill-art', 'dotify-fp-artist-avatar', 'dotify-fp-next-art'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.src = src;
+        });
+      };
+      new MutationObserver(syncArts).observe(coverA, { attributes: true, attributeFilter: ['src'] });
+    }
     document.getElementById('dotify-pill-download')?.addEventListener('click', () => {
       haptic('LIGHT');
       const audio = document.getElementById('audio');

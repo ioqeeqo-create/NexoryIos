@@ -56,7 +56,7 @@ const Player = (() => {
     const el = document.getElementById('waveform')
     if (!el) return
     if (!waveformHeights.length) {
-      waveformHeights = Array.from({ length: 72 }, (_, i) => {
+      waveformHeights = Array.from({ length: 44 }, (_, i) => {
         const t = i * 0.19
         const wave = Math.abs(Math.sin(t)) * 0.62 + Math.abs(Math.sin(t * 2.4 + 0.6)) * 0.22
         return 0.12 + wave * 0.76
@@ -91,8 +91,8 @@ const Player = (() => {
     const bw = w / bars
     const barW = Math.max(1.5, bw * 0.42)
     const centerY = h / 2
-    const accent = getComputedStyle(document.documentElement).getPropertyValue('--wave-played').trim() || '#ffffff'
-    const unplayed = getComputedStyle(document.documentElement).getPropertyValue('--wave-unplayed').trim() || 'rgba(255,255,255,0.24)'
+    const accent = '#ffffff'
+    const unplayed = 'rgba(255,255,255,0.28)'
     const themeAccent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#c084fc'
     const seekStyle = document.body?.dataset?.seekStyle || 'wave'
 
