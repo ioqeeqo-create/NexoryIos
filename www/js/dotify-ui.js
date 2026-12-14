@@ -226,11 +226,11 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const cw = rect.width || side;
       const ch = rect.height || side;
-      step = side / 51;
+      step = side / 27;
       pts = [];
-      for (let j = -25; j <= 25; j++) {
-        for (let i = -25; i <= 25; i++) {
-          pts.push([i * step + cw / 2, j * step + ch / 2, i / 25, j / 25]);
+      for (let j = -13; j <= 13; j++) {
+        for (let i = -13; i <= 13; i++) {
+          pts.push([i * step + cw / 2, j * step + ch / 2, i / 13, j / 13]);
         }
       }
     };
@@ -285,12 +285,11 @@
           const rd = Math.sqrt((x - rx) ** 2 + (y - ry) ** 2);
           field += Math.exp(-rd * rd * 10) * rippleStrength * 0.28;
         }
-        const scale = smooth(0.23, 0.48, field);
-        if (scale < 0.015) continue;
-        const gray = Math.round(255 - 34 * (depth / field) ** 2);
-        ctx.fillStyle = `rgb(${gray},${gray},${gray})`;
+        const scale = smooth(0.24, 0.42, field);
+        if (scale < 0.02) continue;
+        ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(px, py, step * 0.42 * scale, 0, Math.PI * 2);
+        ctx.arc(px, py, step * 0.43 * scale, 0, Math.PI * 2);
         ctx.fill();
       }
 

@@ -580,13 +580,18 @@ body[data-dotify-theme='amoled'] .settings-switch {
 .wave-mood-inline__chev {
   display: none !important;
 }
-.wave-mood-inline__value {
+.wave-mood-inline__value,
+.wave-mood-inline .wave-mood-inline__value.pixel-text {
+  font-family: var(--dotify-font, 'MedeoSans', sans-serif) !important;
   font-size: 16px !important;
   color: rgba(255, 255, 255, 0.72) !important;
 }
 
 /* Home horizontal cards: large halftone covers */
 .section--home-sc .section-title--pixel {
+  display: none !important;
+}
+.home-scroll-inner > .section--home-sc ~ .section--home-sc {
   display: none !important;
 }
 #home-popular-scroll,
@@ -956,8 +961,8 @@ body.wave-mood-sheet-open #tab-bar {
 
 /* Full Player 1:1 Dotify Redesign */
 #full-player .full-player__bg {
-  backdrop-filter: blur(48px) brightness(0.32) !important;
-  -webkit-backdrop-filter: blur(48px) brightness(0.32) !important;
+  backdrop-filter: blur(48px) brightness(0.28) !important;
+  -webkit-backdrop-filter: blur(48px) brightness(0.28) !important;
 }
 #full-player .full-player__bg::after {
   content: '';
@@ -1021,12 +1026,14 @@ body.wave-mood-sheet-open #tab-bar {
   display: flex;
   align-items: center;
   gap: 8px;
+  width: fit-content !important;
+  flex: 0 0 auto !important;
   padding: 5px 12px 5px 6px;
   border-radius: 999px;
   background: rgba(20, 20, 26, 0.55) !important;
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
@@ -1050,8 +1057,8 @@ body.wave-mood-sheet-open #tab-bar {
   border: none !important;
   z-index: 1 !important;
   pointer-events: none;
-  mask-image: linear-gradient(to bottom, #000 48%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 48%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent 90%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 90%);
 }
 #full-player[data-fp-mode='large'] .full-cover-art {
   width: 100% !important;
