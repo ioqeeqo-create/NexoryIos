@@ -105,6 +105,68 @@ body[data-dotify-theme='light'] {
   --dotify-dock-bg: rgba(255, 255, 255, 0.86);
 }
 
+/* Global tactile press feedback & clean AMOLED surfaces */
+button,
+.tab,
+.home-plaque,
+.service-row,
+.dotify-schema-card,
+.dotify-chip,
+.dotify-fp-pill,
+.dotify-lib-tab {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease !important;
+}
+button:active,
+.tab:active,
+.home-plaque:active,
+.service-row:active,
+.dotify-schema-card:active,
+.dotify-chip:active,
+.dotify-fp-pill:active,
+.dotify-lib-tab:active {
+  transform: scale(0.95) !important;
+}
+
+/* Home plaques & section polish */
+.home-plaques {
+  gap: 10px !important;
+}
+.home-plaque {
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 10px 12px !important;
+}
+.home-plaque__title {
+  font-size: 13.5px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-plaque__count {
+  font-family: var(--dotify-pixel) !important;
+  font-size: 11px !important;
+  opacity: 0.72;
+}
+
+/* Search, Library & Settings full Dotify polish */
+.search-shell,
+.import-row,
+.favorites-card,
+.service-row,
+.settings-group--server,
+.toggle-row {
+  border-radius: 20px !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+body[data-dotify-theme='amoled'] .search-shell,
+body[data-dotify-theme='amoled'] .import-row,
+body[data-dotify-theme='amoled'] .service-row,
+body[data-dotify-theme='amoled'] .toggle-row,
+body[data-dotify-theme='amoled'] .settings-switch {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
 /* Top bar */
 #top-bar {
   padding-top: calc(env(safe-area-inset-top, 12px) + 6px);
@@ -129,11 +191,17 @@ body[data-dotify-theme='light'] {
 }
 .dotify-wave-canvas-wrap {
   width: 100%;
-  height: 205px;
+  height: 225px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 6px;
+  cursor: pointer;
+  touch-action: pan-y;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dotify-wave-canvas-wrap.is-bouncing {
+  transform: scale(0.95);
 }
 #dotify-wave-canvas {
   width: 100%;

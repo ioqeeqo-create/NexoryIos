@@ -16,6 +16,20 @@
     system: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif",
   };
 
+  function haptic(style = 'LIGHT') {
+    try {
+      const H = typeof Capacitor !== 'undefined' ? Capacitor?.Plugins?.Haptics : null;
+      if (!H) return;
+      if (style === 'SELECTION' && typeof H.selectionChanged === 'function') {
+        H.selectionChanged();
+      } else if (typeof H.impact === 'function') {
+        H.impact({ style });
+      }
+    } catch {
+      // Ignore on web preview
+    }
+  }
+
   function applyTheme(id) {
     document.body.dataset.dotifyTheme = id;
     localStorage.setItem(K.theme, id);
@@ -88,11 +102,48 @@
   function startWaveCanvas() {
     const canvas = document.getElementById('dotify-wave-canvas');
     if (!canvas) return;
+    const wrap = canvas.parentElement;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     let t = 0;
+    let rippleStrength = 0;
+    let rippleX = 0.5;
+    let rippleY = 0.5;
+    let moved = false;
     const audio = document.getElementById('audio');
+
+    const triggerRipple = (clientX, clientY, strong = false) => {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        rippleX = (clientX - rect.left) / rect.width;
+        rippleY = (clientY - rect.top) / rect.height;
+      }
+      rippleStrength = strong ? 1.4 : 0.9;
+      if (strong && wrap) {
+        wrap.classList.add('is-bouncing');
+        setTimeout(() => wrap.classList.remove('is-bouncing'), 180);
+      }
+    };
+
+    canvas.addEventListener('pointerdown', (e) => {
+      moved = false;
+      triggerRipple(e.clientX, e.clientY, true);
+      haptic('MEDIUM');
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.buttons > 0) {
+        moved = true;
+        triggerRipple(e.clientX, e.clientY, false);
+      }
+    });
+
+    canvas.addEventListener('click', () => {
+      if (!moved) {
+        document.getElementById('btn-wave-play')?.click();
+      }
+    });
 
     function frame() {
       const w = canvas.width;
@@ -100,27 +151,39 @@
       ctx.clearRect(0, 0, w, h);
 
       const playing = audio && !audio.paused;
-      t += playing ? 0.045 : 0.015;
+      t += playing ? 0.055 : 0.018;
+      rippleStrength *= 0.92;
 
       const cols = 34;
-      const rows = 20;
+      const rows = 21;
       const cellW = w / cols;
       const cellH = h / rows;
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const nx = ((c + 0.5) / cols - 0.5) * 2.55;
-          const ny = (0.46 - (r + 0.5) / rows) * 2.35;
-          const warp = Math.sin(nx * 2.4 + t) * 0.08 + Math.cos(ny * 2.1 - t * 0.8) * 0.06;
+          const u = (c + 0.5) / cols;
+          const v = (r + 0.5) / rows;
+          const nx = (u - 0.5) * 2.55;
+          const ny = (0.46 - v) * 2.35;
+          const warp =
+            Math.sin(nx * 2.4 + t) * (playing ? 0.12 : 0.07) +
+            Math.cos(ny * 2.1 - t * 0.85) * (playing ? 0.09 : 0.05);
           const heart = Math.pow(nx * nx + ny * ny - 1 + warp, 3) - nx * nx * Math.pow(ny, 3);
-          if (heart <= 0.14) {
+          if (heart <= 0.16) {
             const dist = Math.sqrt(nx * nx + ny * ny);
-            const pulse = 1 + 0.14 * Math.sin(t * 2 - dist * 2.6);
-            const radius = Math.max(0.9, (3.4 - dist * 1.15) * pulse);
-            const alpha = Math.max(0.18, Math.min(0.95, 1.05 - dist * 0.42));
+            const dx = u - rippleX;
+            const dy = v - rippleY;
+            const rDist = Math.sqrt(dx * dx + dy * dy);
+            const shock =
+              rippleStrength > 0.02
+                ? Math.sin(rDist * 18 - (1.4 - rippleStrength) * 8) * rippleStrength * 0.45
+                : 0;
+            const pulse = 1 + 0.16 * Math.sin(t * 2.2 - dist * 2.6) + shock;
+            const radius = Math.max(0.85, (3.45 - dist * 1.12) * pulse);
+            const alpha = Math.max(0.18, Math.min(0.98, 1.05 - dist * 0.4 + shock * 0.3));
             ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
             ctx.beginPath();
-            ctx.arc((c + 0.5) * cellW, (r + 0.5) * cellH, radius, 0, Math.PI * 2);
+            ctx.arc(u * w, v * h, radius, 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -161,6 +224,27 @@
     setInterval(updateNext, 2500);
   }
 
+  function bindHaptics() {
+    document.querySelectorAll('#tab-bar .tab').forEach((t) => {
+      t.addEventListener('click', () => haptic('SELECTION'));
+    });
+    ['btn-wave-play', 'mini-play', 'full-play'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('click', () => haptic('MEDIUM'));
+    });
+    [
+      'wave-mood-trigger',
+      'btn-search-open',
+      'mini-open-full',
+      'full-close',
+      'full-like',
+      'full-add',
+      'btn-import-open',
+      'btn-create-playlist',
+    ].forEach((id) => {
+      document.getElementById(id)?.addEventListener('click', () => haptic('LIGHT'));
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     if (typeof Icons !== 'undefined' && typeof Icons.mount === 'function') {
       Icons.mount();
@@ -174,13 +258,22 @@
     applyPlayerBg(localStorage.getItem(K.fpBg) || 'blob');
 
     document.querySelectorAll('[data-dotify-theme-pick]').forEach((b) => {
-      b.addEventListener('click', () => applyTheme(b.dataset.dotifyThemePick));
+      b.addEventListener('click', () => {
+        haptic('SELECTION');
+        applyTheme(b.dataset.dotifyThemePick);
+      });
     });
     document.querySelectorAll('[data-dotify-font]').forEach((b) => {
-      b.addEventListener('click', () => applyFont(b.dataset.dotifyFont));
+      b.addEventListener('click', () => {
+        haptic('SELECTION');
+        applyFont(b.dataset.dotifyFont);
+      });
     });
     document.querySelectorAll('[data-dotify-scale]').forEach((b) => {
-      b.addEventListener('click', () => applyScale(b.dataset.dotifyScale));
+      b.addEventListener('click', () => {
+        haptic('SELECTION');
+        applyScale(b.dataset.dotifyScale);
+      });
     });
 
     const br = document.getElementById('dotify-blur-range');
@@ -189,26 +282,37 @@
     ar?.addEventListener('input', () => applyGlass(br?.value || 28, ar.value));
 
     document.querySelectorAll('[data-fp-mode-pick]').forEach((b) => {
-      b.addEventListener('click', () => applyPlayerMode(b.dataset.fpModePick));
+      b.addEventListener('click', () => {
+        haptic('SELECTION');
+        applyPlayerMode(b.dataset.fpModePick);
+      });
     });
     document.querySelectorAll('[data-fp-bg-pick]').forEach((b) => {
-      b.addEventListener('click', () => applyPlayerBg(b.dataset.fpBgPick));
+      b.addEventListener('click', () => {
+        haptic('SELECTION');
+        applyPlayerBg(b.dataset.fpBgPick);
+      });
     });
 
     document.getElementById('dotify-pill-add')?.addEventListener('click', () => {
+      haptic('LIGHT');
       document.getElementById('full-add')?.click();
     });
     document.getElementById('dotify-pill-like')?.addEventListener('click', () => {
+      haptic('MEDIUM');
       document.getElementById('full-like')?.click();
     });
     document.getElementById('dotify-pill-lyrics')?.addEventListener('click', () => {
+      haptic('LIGHT');
       document.getElementById('full-lyrics-btn')?.click();
     });
     document.getElementById('dotify-pill-opts')?.addEventListener('click', () => {
+      haptic('LIGHT');
       const drawer = document.getElementById('dotify-fp-drawer');
       if (drawer) drawer.hidden = !drawer.hidden;
     });
     document.getElementById('dotify-pill-download')?.addEventListener('click', () => {
+      haptic('LIGHT');
       const audio = document.getElementById('audio');
       if (audio?.src) {
         UI?.toast?.('Трек кешируется локально во время воспроизведения');
@@ -219,6 +323,7 @@
 
     document.querySelectorAll('[data-lib-filter]').forEach((b) => {
       b.addEventListener('click', () => {
+        haptic('SELECTION');
         document.querySelectorAll('[data-lib-filter]').forEach((x) => x.classList.remove('is-active'));
         b.classList.add('is-active');
       });
@@ -226,6 +331,7 @@
 
     const sortBtn = document.getElementById('dotify-lib-sort');
     sortBtn?.addEventListener('click', () => {
+      haptic('SELECTION');
       const next = sortBtn.dataset.sort === 'recent' ? 'alpha' : 'recent';
       sortBtn.dataset.sort = next;
       sortBtn.textContent = next === 'recent' ? 'Сорт: Новые' : 'Сорт: А–Я';
@@ -236,6 +342,7 @@
       }
     });
 
+    bindHaptics();
     startWaveCanvas();
     bindAudioProgressAndNext();
   });
