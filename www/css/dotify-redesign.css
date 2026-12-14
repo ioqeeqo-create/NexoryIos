@@ -77,12 +77,17 @@ body {
   font-size: calc(15px * var(--dotify-font-scale));
 }
 
-.pixel-text,
-.brand-pixel,
 .wave-mood-inline__value,
 .mini-artist,
 .home-stats-line {
   font-family: var(--dotify-pixel) !important;
+}
+.screen-title,
+.section-title--pixel,
+.home-plaque__title,
+.brand-pixel {
+  font-family: var(--dotify-font) !important;
+  font-weight: 700 !important;
 }
 
 /* AMOLED / Dotify clean black surface */
@@ -177,23 +182,20 @@ body[data-dotify-theme='light'] {
 }
 
 /* Halftone dot-matrix filter over home horizontal covers */
-#home-popular-scroll .h-card__cover,
-#home-mixes-scroll .h-card__cover,
-#home-popular-scroll .track-cover,
-#home-mixes-scroll .track-cover {
-  position: relative;
-  overflow: hidden;
+#home-popular-scroll > * > *:first-child,
+#home-mixes-scroll > * > *:first-child {
+  position: relative !important;
+  overflow: hidden !important;
 }
-#home-popular-scroll .h-card__cover::after,
-#home-mixes-scroll .h-card__cover::after,
-#home-popular-scroll .track-cover::after,
-#home-mixes-scroll .track-cover::after {
+#home-popular-scroll > * > *:first-child::after,
+#home-mixes-scroll > * > *:first-child::after {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(0, 0, 0, 0.55) 1.3px, transparent 1.3px);
+  background-image: radial-gradient(rgba(0, 0, 0, 0.52) 1.35px, transparent 1.35px);
   background-size: 5px 5px;
   pointer-events: none;
+  z-index: 2;
 }
 
 /* Two separate floating glass pills at the bottom */
@@ -201,6 +203,11 @@ body[data-dotify-theme='light'] {
   position: fixed !important;
   left: 14px !important;
   right: 14px !important;
+  width: auto !important;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+  transform: none !important;
+  animation: none !important;
   bottom: calc(env(safe-area-inset-bottom, 10px) + 74px) !important;
   border-radius: 22px !important;
   background: var(--dotify-dock-bg) !important;
@@ -237,6 +244,10 @@ body[data-dotify-theme='light'] {
   position: fixed !important;
   left: 14px !important;
   right: 14px !important;
+  width: auto !important;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+  transform: none !important;
   bottom: calc(env(safe-area-inset-bottom, 10px) + 6px) !important;
   height: 58px !important;
   border-radius: 999px !important;
@@ -250,6 +261,9 @@ body[data-dotify-theme='light'] {
   align-items: center !important;
   justify-content: space-around !important;
   z-index: 61 !important;
+}
+body.wave-mood-sheet-open #tab-bar {
+  transform: translateY(20px) scale(0.96) !important;
 }
 #tab-bar .tab {
   flex: 1;
