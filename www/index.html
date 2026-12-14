@@ -216,144 +216,216 @@
           <button type="button" class="primary-btn" id="dotify-lib-import-start">Открыть мастер импорта</button>
         </div>
         <div class="dotify-empty-duck" id="dotify-lib-empty-duck" hidden>
-          <canvas id="dotify-duck-canvas" width="128" height="128"></canvas>
+          <div id="dotify-duck-lottie" style="width:116px;height:116px"></div>
           <p class="dotify-empty-duck__title">Пока пусто</p>
-          <p class="dotify-empty-duck__sub">Создайте плейлист или импортируйте треки из сервисов</p>
+          <p class="dotify-empty-duck__sub">Создайте плейлист или импортируйте треки</p>
         </div>
         <div class="playlist-grid" id="library-playlists"></div>
       </section>
 
       <section class="screen" data-screen="settings">
-        <div class="screen-head">
+        <div class="screen-head" id="dotify-settings-head">
           <h1 class="screen-title">Настройки</h1>
         </div>
-        <div class="settings-switch">
+        <div class="dotify-sub-header" id="dotify-sub-header" hidden>
+          <button type="button" class="dotify-back-btn" id="dotify-sub-back">‹ Назад</button>
+          <span class="dotify-sub-title" id="dotify-sub-title">Настройки</span>
+        </div>
+
+        <div class="dotify-settings-menu" id="dotify-settings-menu">
+          <button type="button" class="dotify-nav-row" data-settings-sub="appearance">
+            <span class="dotify-nav-row__icon" data-icon="sparkles"></span>
+            <span class="dotify-nav-row__label">Внешний вид</span>
+            <span class="dotify-nav-row__chev" data-icon="chevron-right"></span>
+          </button>
+          <button type="button" class="dotify-nav-row" data-settings-sub="player">
+            <span class="dotify-nav-row__icon" data-icon="audio-lines"></span>
+            <span class="dotify-nav-row__label">Плеер</span>
+            <span class="dotify-nav-row__chev" data-icon="chevron-right"></span>
+          </button>
+          <button type="button" class="dotify-nav-row" data-settings-sub="mini">
+            <span class="dotify-nav-row__icon" data-icon="music-2"></span>
+            <span class="dotify-nav-row__label">Мини-плеер</span>
+            <span class="dotify-nav-row__chev" data-icon="chevron-right"></span>
+          </button>
+          <button type="button" class="dotify-nav-row" data-settings-sub="services">
+            <span class="dotify-nav-row__icon" data-icon="settings"></span>
+            <span class="dotify-nav-row__label">Сервисы и токены</span>
+            <span class="dotify-nav-row__chev" data-icon="chevron-right"></span>
+          </button>
+        </div>
+
+        <div class="settings-switch" hidden>
           <button type="button" class="settings-switch__btn settings-switch__btn--active" data-settings-pane="custom">Кастомизация</button>
           <button type="button" class="settings-switch__btn" data-settings-pane="services">Сервисы</button>
         </div>
 
-        <div id="settings-custom" class="settings-pane">
-          <div class="settings-group">
-            <h3 class="settings-label">Пресеты Dotify</h3>
-            <div class="dotify-theme-schematics" id="dotify-theme-schematics">
-              <button type="button" class="dotify-schema-card is-active" data-dotify-theme-pick="amoled">
-                <div class="dotify-schema-preview" style="background:#000000;border:1px solid rgba(255,255,255,0.14)">
-                  <div class="dotify-schema-bar" style="background:#ffffff"></div>
-                  <div class="dotify-schema-pill" style="background:rgba(255,255,255,0.16)"></div>
-                </div>
-                <span>AMOLED</span>
-              </button>
-              <button type="button" class="dotify-schema-card" data-dotify-theme-pick="dark">
-                <div class="dotify-schema-preview" style="background:#0b0c16;border:1px solid rgba(255,255,255,0.12)">
-                  <div class="dotify-schema-bar" style="background:#c084fc"></div>
-                  <div class="dotify-schema-pill" style="background:rgba(192,132,252,0.22)"></div>
-                </div>
-                <span>Тёмная</span>
-              </button>
-              <button type="button" class="dotify-schema-card" data-dotify-theme-pick="light">
-                <div class="dotify-schema-preview" style="background:#f4f4f8;border:1px solid rgba(15,23,42,0.14)">
-                  <div class="dotify-schema-bar" style="background:#0f172a"></div>
-                  <div class="dotify-schema-pill" style="background:rgba(15,23,42,0.14)"></div>
-                </div>
-                <span>Светлая</span>
-              </button>
-              <button type="button" class="dotify-schema-card" data-dotify-theme-pick="track">
-                <div class="dotify-schema-preview" style="background:#170a24;border:1px solid rgba(232,121,249,0.25)">
-                  <div class="dotify-schema-bar" style="background:#e879f9"></div>
-                  <div class="dotify-schema-pill" style="background:rgba(232,121,249,0.22)"></div>
-                </div>
-                <span>Трек</span>
-              </button>
-            </div>
-          </div>
-          <div class="settings-group">
-            <h3 class="settings-label">Шрифт и масштаб</h3>
-            <div class="dotify-chip-row" id="dotify-font-picks">
-              <button type="button" class="dotify-chip is-active" data-dotify-font="medeo-sans">Medeo Sans</button>
-              <button type="button" class="dotify-chip" data-dotify-font="medeo-mono">Medeo Mono</button>
-              <button type="button" class="dotify-chip" data-dotify-font="medeo-pixel">Medeo Pixel</button>
-              <button type="button" class="dotify-chip" data-dotify-font="system">Системный</button>
-            </div>
-            <div class="dotify-chip-row" id="dotify-scale-picks">
-              <button type="button" class="dotify-chip" data-dotify-scale="0.9">90%</button>
-              <button type="button" class="dotify-chip is-active" data-dotify-scale="1">100%</button>
-              <button type="button" class="dotify-chip" data-dotify-scale="1.1">110%</button>
-              <button type="button" class="dotify-chip" data-dotify-scale="1.2">120%</button>
-            </div>
-          </div>
-          <div class="settings-group">
-            <h3 class="settings-label">Стиль мини-плеера</h3>
-            <div class="dotify-chip-row" id="dotify-mini-style-picks">
-              <button type="button" class="dotify-chip is-active" data-mini-style-pick="capsule">Капсула</button>
-              <button type="button" class="dotify-chip" data-mini-style-pick="standard">Стандартный</button>
-              <button type="button" class="dotify-chip" data-mini-style-pick="minimal">Минимализм</button>
-            </div>
-          </div>
-          <div class="settings-group">
-            <h3 class="settings-label">Стиль ползунка перемотки</h3>
-            <div class="dotify-seek-grid" id="dotify-seek-style-picks">
-              <button type="button" class="dotify-seek-card is-active" data-seek-style-pick="classic">
-                <span class="dotify-seek-prev dotify-seek-prev--classic"><i></i></span>
-                <span>Классический</span>
-              </button>
-              <button type="button" class="dotify-seek-card" data-seek-style-pick="thin">
-                <span class="dotify-seek-prev dotify-seek-prev--thin"><i></i></span>
-                <span>Тонкий</span>
-              </button>
-              <button type="button" class="dotify-seek-card" data-seek-style-pick="smooth">
-                <span class="dotify-seek-prev dotify-seek-prev--smooth"><i></i></span>
-                <span>Плавный</span>
-              </button>
-              <button type="button" class="dotify-seek-card" data-seek-style-pick="wavy">
-                <span class="dotify-seek-prev dotify-seek-prev--wavy"><i></i></span>
-                <span>Волнистый</span>
-              </button>
-              <button type="button" class="dotify-seek-card" data-seek-style-pick="shimmer">
-                <span class="dotify-seek-prev dotify-seek-prev--shimmer"><i></i></span>
-                <span>Переливы</span>
-              </button>
-              <button type="button" class="dotify-seek-card" data-seek-style-pick="wave">
-                <span class="dotify-seek-prev dotify-seek-prev--wave"><i></i></span>
-                <span>Волновой</span>
-              </button>
-              <button type="button" class="dotify-seek-card" data-seek-style-pick="live">
-                <span class="dotify-seek-prev dotify-seek-prev--live"><i></i></span>
-                <span>Живая волна</span>
-              </button>
-            </div>
-          </div>
-          <div class="settings-group">
-            <h3 class="settings-label">Стекло док-бара</h3>
-            <label class="dotify-range-row">
-              <span>Blur: <strong id="dotify-blur-val">28px</strong></span>
-              <input type="range" id="dotify-blur-range" min="0" max="48" value="28" />
-            </label>
-            <label class="dotify-range-row">
-              <span>Прозрачность: <strong id="dotify-alpha-val">72%</strong></span>
-              <input type="range" id="dotify-alpha-range" min="20" max="95" value="72" />
-            </label>
-          </div>
-          <div class="settings-group" hidden>
-            <h3 class="settings-label">Тема</h3>
-            <div class="theme-cards" id="theme-grid"></div>
-          </div>
-          <label class="toggle-row">
-            <div class="toggle-row__text">
-              <span class="toggle-row__label">Тема из обложки</span>
-              <span class="toggle-row__hint">Фон, акценты и карточки под цвета обложки трека</span>
-            </div>
-            <input type="checkbox" class="toggle-row__input" id="cfg-accent-cover" />
-          </label>
-          <div class="settings-group">
-            <h3 class="settings-label">Обложка трека</h3>
-            <p class="settings-hint">Квадратная обложка в mini и full player</p>
-            <div class="settings-media-row">
-              <div class="player-cover-preview player-cover-preview--lg" id="player-cover-preview">
-                <span class="player-cover-preview__ph" data-icon="image" data-icon-class="ui-icon lg"></span>
+        <div id="settings-custom" class="settings-pane" hidden>
+          <div class="dotify-sub-view" id="dotify-sub-appearance" hidden>
+            <div class="settings-group">
+              <h3 class="settings-label">Тема</h3>
+              <div class="dotify-theme-schematics" id="dotify-theme-schematics">
+                <button type="button" class="dotify-schema-card is-active" data-dotify-theme-pick="amoled">
+                  <div class="dotify-schema-preview" style="background:#000000;border:1px solid rgba(255,255,255,0.14)">
+                    <div class="dotify-schema-bar" style="background:#ffffff"></div>
+                    <div class="dotify-schema-pill" style="background:rgba(255,255,255,0.16)"></div>
+                  </div>
+                  <span>AMOLED</span>
+                </button>
+                <button type="button" class="dotify-schema-card" data-dotify-theme-pick="dark">
+                  <div class="dotify-schema-preview" style="background:#0b0c16;border:1px solid rgba(255,255,255,0.12)">
+                    <div class="dotify-schema-bar" style="background:#c084fc"></div>
+                    <div class="dotify-schema-pill" style="background:rgba(192,132,252,0.22)"></div>
+                  </div>
+                  <span>Тёмная</span>
+                </button>
+                <button type="button" class="dotify-schema-card" data-dotify-theme-pick="light">
+                  <div class="dotify-schema-preview" style="background:#f4f4f8;border:1px solid rgba(15,23,42,0.14)">
+                    <div class="dotify-schema-bar" style="background:#0f172a"></div>
+                    <div class="dotify-schema-pill" style="background:rgba(15,23,42,0.14)"></div>
+                  </div>
+                  <span>Светлая</span>
+                </button>
+                <button type="button" class="dotify-schema-card" data-dotify-theme-pick="track">
+                  <div class="dotify-schema-preview" style="background:#170a24;border:1px solid rgba(232,121,249,0.25)">
+                    <div class="dotify-schema-bar" style="background:#e879f9"></div>
+                    <div class="dotify-schema-pill" style="background:rgba(232,121,249,0.22)"></div>
+                  </div>
+                  <span>Трек</span>
+                </button>
+                <button type="button" class="dotify-schema-card" data-dotify-theme-pick="graphite">
+                  <div class="dotify-schema-preview" style="background:#18181b;border:1px solid rgba(255,255,255,0.14)">
+                    <div class="dotify-schema-bar" style="background:#e4e4e7"></div>
+                    <div class="dotify-schema-pill" style="background:rgba(255,255,255,0.14)"></div>
+                  </div>
+                  <span>Графит</span>
+                </button>
+                <button type="button" class="dotify-schema-card" data-dotify-theme-pick="midnight">
+                  <div class="dotify-schema-preview" style="background:#050b18;border:1px solid rgba(56,189,248,0.22)">
+                    <div class="dotify-schema-bar" style="background:#38bdf8"></div>
+                    <div class="dotify-schema-pill" style="background:rgba(56,189,248,0.18)"></div>
+                  </div>
+                  <span>Полночь</span>
+                </button>
               </div>
-              <div class="settings-media-actions">
-                <button type="button" class="secondary-btn" id="cfg-player-cover-pick">Выбрать обложку</button>
-                <button type="button" class="link-btn settings-clear-link" id="cfg-player-cover-clear">Сбросить</button>
+            </div>
+            <div class="settings-group">
+              <h3 class="settings-label">Шрифт и масштаб</h3>
+              <div class="dotify-chip-row" id="dotify-font-picks">
+                <button type="button" class="dotify-chip is-active" data-dotify-font="medeo-sans">Medeo Sans</button>
+                <button type="button" class="dotify-chip" data-dotify-font="medeo-mono">Medeo Mono</button>
+                <button type="button" class="dotify-chip" data-dotify-font="medeo-pixel">Medeo Pixel</button>
+                <button type="button" class="dotify-chip" data-dotify-font="system">Системный</button>
+              </div>
+              <div class="dotify-chip-row" id="dotify-scale-picks">
+                <button type="button" class="dotify-chip" data-dotify-scale="0.9">90%</button>
+                <button type="button" class="dotify-chip is-active" data-dotify-scale="1">100%</button>
+                <button type="button" class="dotify-chip" data-dotify-scale="1.1">110%</button>
+                <button type="button" class="dotify-chip" data-dotify-scale="1.2">120%</button>
+              </div>
+            </div>
+            <div class="settings-group">
+              <h3 class="settings-label">Стекло док-бара</h3>
+              <div class="dotify-capsule-slider" id="dotify-blur-slider" data-min="0" data-max="48" data-value="28">
+                <div class="dotify-capsule-slider__fill" id="dotify-blur-fill" style="width:58%"></div>
+                <span class="dotify-capsule-slider__label">Blur</span>
+                <span class="dotify-capsule-slider__val" id="dotify-blur-val">28px</span>
+              </div>
+              <div class="dotify-capsule-slider" id="dotify-alpha-slider" data-min="20" data-max="95" data-value="72">
+                <div class="dotify-capsule-slider__fill" id="dotify-alpha-fill" style="width:69%"></div>
+                <span class="dotify-capsule-slider__label">Прозрачность</span>
+                <span class="dotify-capsule-slider__val" id="dotify-alpha-val">72%</span>
+              </div>
+            </div>
+            <label class="toggle-row">
+              <div class="toggle-row__text">
+                <span class="toggle-row__label">Тема из обложки</span>
+                <span class="toggle-row__hint">Фон, акценты и карточки под цвета обложки трека</span>
+              </div>
+              <input type="checkbox" class="toggle-row__input dotify-switch-input" id="cfg-accent-cover" />
+              <span class="dotify-switch" aria-hidden="true"></span>
+            </label>
+            <div class="settings-group">
+              <h3 class="settings-label">Обложка трека</h3>
+              <div class="settings-media-row">
+                <div class="player-cover-preview player-cover-preview--lg" id="player-cover-preview">
+                  <span class="player-cover-preview__ph" data-icon="image" data-icon-class="ui-icon lg"></span>
+                </div>
+                <div class="settings-media-actions">
+                  <button type="button" class="secondary-btn" id="cfg-player-cover-pick">Выбрать обложку</button>
+                  <button type="button" class="link-btn settings-clear-link" id="cfg-player-cover-clear">Сбросить</button>
+                </div>
+              </div>
+            </div>
+            <div class="settings-group" hidden>
+              <div class="theme-cards" id="theme-grid"></div>
+            </div>
+          </div>
+
+          <div class="dotify-sub-view" id="dotify-sub-player" hidden>
+            <div class="settings-group">
+              <h3 class="settings-label">Режим обложки</h3>
+              <div class="dotify-chip-row">
+                <button type="button" class="dotify-chip is-active" data-fp-mode-pick="large">Большой</button>
+                <button type="button" class="dotify-chip" data-fp-mode-pick="standard">Стандартный</button>
+                <button type="button" class="dotify-chip" data-fp-mode-pick="vinyl">Пластинка</button>
+              </div>
+            </div>
+            <div class="settings-group">
+              <h3 class="settings-label">Фон плеера</h3>
+              <div class="dotify-chip-row">
+                <button type="button" class="dotify-chip is-active" data-fp-bg-pick="blob">Пятно</button>
+                <button type="button" class="dotify-chip" data-fp-bg-pick="blur">Размытие</button>
+                <button type="button" class="dotify-chip" data-fp-bg-pick="dim">Затемнение</button>
+                <button type="button" class="dotify-chip" data-fp-bg-pick="animated">Анимированный</button>
+              </div>
+            </div>
+            <div class="settings-group">
+              <h3 class="settings-label">Стиль ползунка перемотки</h3>
+              <div class="dotify-seek-grid" id="dotify-seek-style-picks">
+                <button type="button" class="dotify-seek-card is-active" data-seek-style-pick="classic">
+                  <span class="dotify-seek-prev dotify-seek-prev--classic"><i></i></span>
+                  <span>Классический</span>
+                </button>
+                <button type="button" class="dotify-seek-card" data-seek-style-pick="thin">
+                  <span class="dotify-seek-prev dotify-seek-prev--thin"><i></i></span>
+                  <span>Тонкий</span>
+                </button>
+                <button type="button" class="dotify-seek-card" data-seek-style-pick="smooth">
+                  <span class="dotify-seek-prev dotify-seek-prev--smooth"><i></i></span>
+                  <span>Плавный</span>
+                </button>
+                <button type="button" class="dotify-seek-card" data-seek-style-pick="wavy">
+                  <span class="dotify-seek-prev dotify-seek-prev--wavy"><i></i></span>
+                  <span>Волнистый</span>
+                </button>
+                <button type="button" class="dotify-seek-card" data-seek-style-pick="shimmer">
+                  <span class="dotify-seek-prev dotify-seek-prev--shimmer"><i></i></span>
+                  <span>Переливы</span>
+                </button>
+                <button type="button" class="dotify-seek-card" data-seek-style-pick="wave">
+                  <span class="dotify-seek-prev dotify-seek-prev--wave"><i></i></span>
+                  <span>Волновой</span>
+                </button>
+                <button type="button" class="dotify-seek-card" data-seek-style-pick="live">
+                  <span class="dotify-seek-prev dotify-seek-prev--live"><i></i></span>
+                  <span>Живая волна</span>
+                </button>
+                <button type="button" class="dotify-seek-card" data-seek-style-pick="pixel">
+                  <span class="dotify-seek-prev dotify-seek-prev--pixel"><i></i></span>
+                  <span>Пиксельный</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="dotify-sub-view" id="dotify-sub-mini" hidden>
+            <div class="settings-group">
+              <h3 class="settings-label">Стиль мини-плеера</h3>
+              <div class="dotify-chip-row" id="dotify-mini-style-picks">
+                <button type="button" class="dotify-chip is-active" data-mini-style-pick="capsule">Капсула</button>
+                <button type="button" class="dotify-chip" data-mini-style-pick="standard">Стандартный</button>
+                <button type="button" class="dotify-chip" data-mini-style-pick="minimal">Минимализм</button>
               </div>
             </div>
           </div>
@@ -810,6 +882,7 @@
   <script src="js/player.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/lottie.min.js"></script>
   <script src="js/dotify-ui.js"></script>
 </body>
 </html>

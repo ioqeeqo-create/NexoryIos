@@ -41,7 +41,7 @@
       b.classList.toggle('is-active', b.dataset.dotifyThemePick === id);
     });
     if (typeof Theme !== 'undefined' && typeof Theme.apply === 'function') {
-      const mapped = id === 'track' ? 'dark' : id;
+      const mapped = id === 'light' ? 'light' : id === 'amoled' ? 'amoled' : 'dark';
       try {
         Theme.apply(mapped);
       } catch {
@@ -69,20 +69,20 @@
   }
 
   function applyGlass(blurPx, alphaPct) {
-    const b = Math.max(0, Math.min(48, Number(blurPx)));
-    const a = Math.max(20, Math.min(95, Number(alphaPct)));
+    const b = Math.max(0, Math.min(48, Math.round(Number(blurPx))));
+    const a = Math.max(20, Math.min(95, Math.round(Number(alphaPct))));
     document.documentElement.style.setProperty('--dotify-glass-blur', `${b}px`);
     document.documentElement.style.setProperty('--dotify-glass-alpha', String((a / 100).toFixed(2)));
     localStorage.setItem(K.blur, String(b));
     localStorage.setItem(K.alpha, String(a));
     const bv = document.getElementById('dotify-blur-val');
     const av = document.getElementById('dotify-alpha-val');
-    const br = document.getElementById('dotify-blur-range');
-    const ar = document.getElementById('dotify-alpha-range');
+    const bf = document.getElementById('dotify-blur-fill');
+    const af = document.getElementById('dotify-alpha-fill');
     if (bv) bv.textContent = `${b}px`;
     if (av) av.textContent = `${a}%`;
-    if (br) br.value = String(b);
-    if (ar) ar.value = String(a);
+    if (bf) bf.style.width = `${Math.round((b / 48) * 100)}%`;
+    if (af) af.style.width = `${Math.round(((a - 20) / 75) * 100)}%`;
   }
 
   function applyPlayerMode(mode) {
@@ -417,10 +417,104 @@
       });
     });
 
-    const br = document.getElementById('dotify-blur-range');
-    const ar = document.getElementById('dotify-alpha-range');
-    br?.addEventListener('input', () => applyGlass(br.value, ar?.value || 72));
-    ar?.addEventListener('input', () => applyGlass(br?.value || 28, ar.value));
+    const bindCapsuleSlider = (el, onVal) => {
+      if (!el) return;
+      const min = Number(el.dataset.min || 0);
+      const max = Number(el.dataset.max || 100);
+      const updateFromEvent = (clientX) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const val = Math.round(min + ratio * (max - min));
+        onVal(val);
+      };
+      el.addEventListener('pointerdown', (e) => {
+        haptic('SELECTION');
+        el.setPointerCapture?.(e.pointerId);
+        updateFromEvent(e.clientX);
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (e.buttons > 0) updateFromEvent(e.clientX);
+      });
+    };
+
+    bindCapsuleSlider(document.getElementById('dotify-blur-slider'), (v) => {
+      applyGlass(v, Number(localStorage.getItem(K.alpha) || 72));
+    });
+    bindCapsuleSlider(document.getElementById('dotify-alpha-slider'), (v) => {
+      applyGlass(Number(localStorage.getItem(K.blur) || 28), v);
+    });
+
+    // Settings Navigation List + Sub-views + Swipe back
+    const settingsScreen = document.querySelector('.screen[data-screen="settings"]');
+    const settingsMenu = document.getElementById('dotify-settings-menu');
+    const settingsHead = document.getElementById('dotify-settings-head');
+    const subHeader = document.getElementById('dotify-sub-header');
+    const subTitle = document.getElementById('dotify-sub-title');
+    const paneCustom = document.getElementById('settings-custom');
+    const paneServices = document.getElementById('settings-services');
+    const SUB_TITLES = {
+      appearance: 'Внешний вид',
+      player: 'Плеер',
+      mini: 'Мини-плеер',
+      services: 'Сервисы и токены',
+    };
+
+    const closeSettingsSub = () => {
+      if (settingsMenu) settingsMenu.hidden = false;
+      if (settingsHead) settingsHead.hidden = false;
+      if (subHeader) subHeader.hidden = true;
+      if (paneCustom) paneCustom.hidden = true;
+      if (paneServices) paneServices.hidden = true;
+      document.querySelectorAll('.dotify-sub-view').forEach((v) => {
+        v.hidden = true;
+      });
+    };
+
+    const openSettingsSub = (id) => {
+      haptic('LIGHT');
+      if (settingsMenu) settingsMenu.hidden = true;
+      if (settingsHead) settingsHead.hidden = true;
+      if (subHeader) subHeader.hidden = false;
+      if (subTitle) subTitle.textContent = SUB_TITLES[id] || 'Настройки';
+      if (id === 'services') {
+        if (paneCustom) paneCustom.hidden = true;
+        if (paneServices) paneServices.hidden = false;
+      } else {
+        if (paneServices) paneServices.hidden = true;
+        if (paneCustom) paneCustom.hidden = false;
+        document.querySelectorAll('.dotify-sub-view').forEach((v) => {
+          v.hidden = v.id !== `dotify-sub-${id}`;
+        });
+      }
+      if (settingsScreen) settingsScreen.scrollTop = 0;
+    };
+
+    document.querySelectorAll('[data-settings-sub]').forEach((btn) => {
+      btn.addEventListener('click', () => openSettingsSub(btn.dataset.settingsSub));
+    });
+    document.getElementById('dotify-sub-back')?.addEventListener('click', () => {
+      haptic('LIGHT');
+      closeSettingsSub();
+    });
+
+    if (settingsScreen) {
+      let sx = 0;
+      let sy = 0;
+      settingsScreen.addEventListener('touchstart', (e) => {
+        sx = e.touches[0]?.clientX || 0;
+        sy = e.touches[0]?.clientY || 0;
+      }, { passive: true });
+      settingsScreen.addEventListener('touchend', (e) => {
+        if (subHeader && subHeader.hidden) return;
+        const ex = e.changedTouches[0]?.clientX || 0;
+        const ey = e.changedTouches[0]?.clientY || 0;
+        if (sx < 60 && ex - sx > 70 && Math.abs(ey - sy) < 60) {
+          haptic('LIGHT');
+          closeSettingsSub();
+        }
+      }, { passive: true });
+    }
 
     document.querySelectorAll('[data-fp-mode-pick]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -541,57 +635,16 @@
       }
     });
 
-    // Offline Lottie duck.json metadata + animated canvas duck for empty states
-    const duckCanvas = document.getElementById('dotify-duck-canvas');
-    if (duckCanvas) {
-      fetch('assets/dotify/duck.json')
-        .then((r) => r.json())
-        .catch(() => null)
-        .finally(() => {
-          const ctx = duckCanvas.getContext('2d');
-          if (!ctx) return;
-          let dt = 0;
-          const drawDuck = () => {
-            dt += 0.06;
-            const w = duckCanvas.width;
-            const h = duckCanvas.height;
-            ctx.clearRect(0, 0, w, h);
-            const bob = Math.sin(dt) * 4;
-            ctx.save();
-            ctx.translate(w / 2, h / 2 + bob);
-            // Body
-            ctx.fillStyle = '#facc15';
-            ctx.beginPath();
-            ctx.ellipse(0, 14, 30, 22, 0, 0, Math.PI * 2);
-            ctx.fill();
-            // Head
-            ctx.beginPath();
-            ctx.arc(-6, -14, 18, 0, Math.PI * 2);
-            ctx.fill();
-            // Beak
-            ctx.fillStyle = '#f97316';
-            ctx.beginPath();
-            ctx.ellipse(-25, -12, 10, 5, 0, 0, Math.PI * 2);
-            ctx.fill();
-            // Eye
-            ctx.fillStyle = '#09090b';
-            ctx.beginPath();
-            ctx.arc(-11, -18, 3, 0, Math.PI * 2);
-            ctx.fill();
-            // Wing wave
-            ctx.fillStyle = '#eab308';
-            ctx.save();
-            ctx.translate(6, 12);
-            ctx.rotate(Math.sin(dt * 1.5) * 0.25);
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 14, 9, -0.3, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-            ctx.restore();
-            requestAnimationFrame(drawDuck);
-          };
-          requestAnimationFrame(drawDuck);
-        });
+    // Real offline Lottie animation for duck.json
+    const duckLottieEl = document.getElementById('dotify-duck-lottie');
+    if (duckLottieEl && typeof lottie !== 'undefined' && typeof lottie.loadAnimation === 'function') {
+      lottie.loadAnimation({
+        container: duckLottieEl,
+        renderer: 'svg',
+        loop: true,
+        autoplay: true,
+        path: 'assets/dotify/duck.json',
+      });
     }
 
     // Live / shimmer waveform animation loop when FullPlayer is open

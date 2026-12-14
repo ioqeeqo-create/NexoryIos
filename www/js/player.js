@@ -160,6 +160,19 @@ const Player = (() => {
       return
     }
 
+    if (seekStyle === 'pixel') {
+      const blocks = 28
+      const bw2 = w / blocks
+      const bh = 8
+      const y = centerY - bh / 2
+      for (let i = 0; i < blocks; i++) {
+        const played = (i + 0.5) / blocks <= waveformRatio
+        ctx.fillStyle = played ? accent : unplayed
+        ctx.fillRect(i * bw2 + 1, y, Math.max(2, bw2 - 3), bh)
+      }
+      return
+    }
+
     const isLive = seekStyle === 'live' && audio && !audio.paused
     const livePhase = isLive ? Date.now() * 0.006 : 0
     for (let i = 0; i < bars; i++) {

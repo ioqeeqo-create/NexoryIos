@@ -101,6 +101,201 @@ body[data-dotify-theme='amoled'] #app-orbs {
 body[data-dotify-theme='track'] #app-bg {
   background: radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.24), #080510 65%) !important;
 }
+body[data-dotify-theme='graphite'],
+body[data-dotify-theme='graphite'] #app-bg {
+  background: #141417 !important;
+}
+body[data-dotify-theme='midnight'],
+body[data-dotify-theme='midnight'] #app-bg {
+  background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.18), #040914 68%) !important;
+}
+
+/* Bottom padding across all screens so content never goes under dock */
+.screen {
+  padding-bottom: 160px !important;
+}
+
+/* Monochrome Library (remove red favorites card & duplicate import row) */
+[data-screen='library'] #btn-import-open {
+  display: none !important;
+}
+[data-screen='library'] #btn-open-likes {
+  background: #111111 !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: none !important;
+  border-radius: 18px !important;
+}
+[data-screen='library'] .favorites-card__icon {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+[data-screen='library'] #library-playlists .empty-hint,
+[data-screen='library'] #library-playlists .empty-state {
+  display: none !important;
+}
+.dotify-lib-controls {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.dotify-lib-ctrl-btn {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #111111;
+  color: #e2e8f0;
+  font-family: var(--dotify-font);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Settings Navigation List + Sub-views */
+.dotify-settings-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dotify-nav-row {
+  height: 54px;
+  width: 100%;
+  border-radius: 18px;
+  background: #111111;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #ffffff;
+  text-align: left;
+}
+.dotify-nav-row__icon {
+  color: rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+}
+.dotify-nav-row__label {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+}
+.dotify-nav-row__chev {
+  color: rgba(255, 255, 255, 0.42);
+  display: flex;
+}
+.dotify-sub-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.dotify-back-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #111111;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.dotify-sub-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* iOS Capsule Sliders (28px height, 14px radius, white fill) */
+.dotify-capsule-slider {
+  position: relative;
+  height: 28px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  margin-bottom: 10px;
+  touch-action: none;
+  cursor: pointer;
+}
+.dotify-capsule-slider__fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 14px;
+  pointer-events: none;
+}
+.dotify-capsule-slider__label,
+.dotify-capsule-slider__val {
+  position: relative;
+  z-index: 2;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  mix-blend-mode: difference;
+}
+
+/* Custom iOS Rounded Switch (48x28px) */
+.dotify-switch-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.dotify-switch {
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+.dotify-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.dotify-switch-input:checked + .dotify-switch {
+  background: #ffffff;
+}
+.dotify-switch-input:checked + .dotify-switch::after {
+  transform: translateX(20px);
+  background: #0a0a0e;
+}
+.dotify-seek-prev--pixel {
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.28) 0 6px, transparent 6px 9px);
+}
+.dotify-seek-prev--pixel i {
+  background: repeating-linear-gradient(90deg, #ffffff 0 6px, transparent 6px 9px);
+}
+body.theme-light .dotify-nav-row,
+body.theme-light .dotify-back-btn {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border-color: rgba(17, 17, 17, 0.1) !important;
+}
+body.theme-light .dotify-nav-row__icon,
+body.theme-light .dotify-nav-row__chev,
+body.theme-light .dotify-sub-title {
+  color: #111111 !important;
+}
 body[data-dotify-theme='light'],
 body.theme-light {
   --bg: #f5f5f7 !important;
