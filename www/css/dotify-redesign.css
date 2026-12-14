@@ -167,15 +167,26 @@ body[data-dotify-theme='amoled'] .settings-switch {
   background: rgba(255, 255, 255, 0.04) !important;
 }
 
-/* Top bar */
+/* Top bar: pure clean white mark like Dotify */
 #top-bar {
-  padding-top: calc(env(safe-area-inset-top, 12px) + 6px);
+  padding-top: calc(env(safe-area-inset-top, 12px) + 4px);
+  background: transparent !important;
+  border: none !important;
 }
 #top-bar .brand-mark {
-  border-radius: 10px;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 8px;
+}
+#top-bar .brand-pixel {
+  display: none !important;
 }
 
-/* Home Wave Hero (Dotify 1:1 style) */
+/* Home screen: clean 1:1 Dotify layout */
+.section--home-plaques,
+#home-stats-board {
+  display: none !important;
+}
 .home-wave-shell {
   background: transparent !important;
   border: none !important;
@@ -187,15 +198,15 @@ body[data-dotify-theme='amoled'] .settings-switch {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding: 4px 0 14px;
+  padding: 0 0 18px;
 }
 .dotify-wave-canvas-wrap {
   width: 100%;
-  height: 225px;
+  height: 255px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   cursor: pointer;
   touch-action: pan-y;
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -216,9 +227,9 @@ body[data-dotify-theme='amoled'] .settings-switch {
   gap: 14px;
 }
 .wave-row__play {
-  width: 58px !important;
-  height: 58px !important;
-  min-width: 58px !important;
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
   border-radius: 999px !important;
   background: #ffffff !important;
   color: #050508 !important;
@@ -230,10 +241,10 @@ body[data-dotify-theme='amoled'] .settings-switch {
 }
 .wave-row__title-btn {
   font-family: var(--dotify-font) !important;
-  font-size: calc(28px * var(--dotify-font-scale)) !important;
+  font-size: calc(30px * var(--dotify-font-scale)) !important;
   font-weight: 700 !important;
-  line-height: 1.08 !important;
-  letter-spacing: -0.02em;
+  line-height: 1.06 !important;
+  letter-spacing: -0.025em;
   text-align: left !important;
   color: #ffffff !important;
 }
@@ -241,26 +252,49 @@ body[data-dotify-theme='amoled'] .settings-switch {
   display: none !important;
 }
 .wave-mood-inline {
-  margin-top: 8px !important;
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: 999px !important;
-  padding: 6px 12px !important;
+  margin-top: 4px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
   width: fit-content !important;
 }
+.wave-mood-inline__icon,
+.wave-mood-inline__label,
+.wave-mood-inline__chev {
+  display: none !important;
+}
+.wave-mood-inline__value {
+  font-size: 16px !important;
+  color: rgba(255, 255, 255, 0.72) !important;
+}
 
-/* Halftone dot-matrix filter over home horizontal covers */
+/* Home horizontal cards: large halftone covers */
+.section--home-sc .section-title--pixel {
+  display: none !important;
+}
+#home-popular-scroll,
+#home-mixes-scroll {
+  gap: 14px !important;
+}
+#home-popular-scroll > *,
+#home-mixes-scroll > * {
+  width: 154px !important;
+  min-width: 154px !important;
+}
 #home-popular-scroll > * > *:first-child,
 #home-mixes-scroll > * > *:first-child {
   position: relative !important;
   overflow: hidden !important;
+  width: 154px !important;
+  height: 154px !important;
+  border-radius: 16px !important;
 }
 #home-popular-scroll > * > *:first-child::after,
 #home-mixes-scroll > * > *:first-child::after {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(0, 0, 0, 0.52) 1.35px, transparent 1.35px);
+  background-image: radial-gradient(rgba(0, 0, 0, 0.62) 1.6px, transparent 1.6px);
   background-size: 5px 5px;
   pointer-events: none;
   z-index: 2;
@@ -340,13 +374,21 @@ body.wave-mood-sheet-open #tab-bar {
   display: flex;
   align-items: center;
   justify-content: center;
+  color: rgba(255, 255, 255, 0.48) !important;
 }
 #tab-bar .tab span {
   display: none !important;
 }
 #tab-bar .tab.tab--active {
-  background: rgba(255, 255, 255, 0.12);
+  background: transparent !important;
   color: #ffffff !important;
+}
+#tab-bar .tab.tab--active[data-tab='home'] svg path:first-child {
+  fill: #ffffff !important;
+  stroke: #ffffff !important;
+}
+#tab-bar .tab.tab--active[data-tab='home'] svg path:last-child {
+  stroke: #0a0a0e !important;
 }
 
 /* Library large tabs & filter bar */

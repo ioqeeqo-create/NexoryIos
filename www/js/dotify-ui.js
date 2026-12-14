@@ -151,43 +151,98 @@
       ctx.clearRect(0, 0, w, h);
 
       const playing = audio && !audio.paused;
-      t += playing ? 0.055 : 0.018;
-      rippleStrength *= 0.92;
+      t += playing ? 0.042 : 0.016;
+      rippleStrength *= 0.91;
 
-      const cols = 34;
-      const rows = 21;
-      const cellW = w / cols;
-      const cellH = h / rows;
+      // 3D perspective halftone dot-matrix blob (main cloud + right accent cluster)
+      const cx = w * 0.45;
+      const cy = h * 0.48;
+      const baseR = Math.min(w, h) * 0.42;
+      const pts = [];
 
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const u = (c + 0.5) / cols;
-          const v = (r + 0.5) / rows;
-          const nx = (u - 0.5) * 2.55;
-          const ny = (0.46 - v) * 2.35;
-          const warp =
-            Math.sin(nx * 2.4 + t) * (playing ? 0.12 : 0.07) +
-            Math.cos(ny * 2.1 - t * 0.85) * (playing ? 0.09 : 0.05);
-          const heart = Math.pow(nx * nx + ny * ny - 1 + warp, 3) - nx * nx * Math.pow(ny, 3);
-          if (heart <= 0.16) {
-            const dist = Math.sqrt(nx * nx + ny * ny);
-            const dx = u - rippleX;
-            const dy = v - rippleY;
-            const rDist = Math.sqrt(dx * dx + dy * dy);
-            const shock =
-              rippleStrength > 0.02
-                ? Math.sin(rDist * 18 - (1.4 - rippleStrength) * 8) * rippleStrength * 0.45
-                : 0;
-            const pulse = 1 + 0.16 * Math.sin(t * 2.2 - dist * 2.6) + shock;
-            const radius = Math.max(0.85, (3.45 - dist * 1.12) * pulse);
-            const alpha = Math.max(0.18, Math.min(0.98, 1.05 - dist * 0.4 + shock * 0.3));
-            ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
-            ctx.beginPath();
-            ctx.arc(u * w, v * h, radius, 0, Math.PI * 2);
-            ctx.fill();
+      const latSteps = 18;
+      const lonSteps = 26;
+      for (let i = 1; i < latSteps; i++) {
+        const phi = (i / latSteps) * Math.PI;
+        const sinP = Math.sin(phi);
+        const cosP = Math.cos(phi);
+        for (let j = 0; j < lonSteps; j++) {
+          const theta = (j / lonSteps) * Math.PI * 2 + t * 0.35;
+          const x0 = sinP * Math.cos(theta);
+          const y0 = cosP;
+          const z0 = sinP * Math.sin(theta);
+
+          // Organic multi-lobe displacement (like Dotify 3D wave)
+          const lobe =
+            0.22 * Math.sin(x0 * 3.1 + t * 1.4) * Math.cos(y0 * 2.4 - t * 0.9) +
+            0.14 * Math.sin(z0 * 3.6 - t * 1.1) +
+            (playing ? 0.1 * Math.sin((x0 + y0) * 5 + t * 3.2) : 0);
+
+          const r = baseR * (1 + lobe);
+          const x3 = x0 * r * 1.18;
+          const y3 = y0 * r * 0.88;
+          const z3 = z0 * r;
+
+          const persp = 280 / (280 - z3);
+          const sx = cx + x3 * persp;
+          const sy = cy + y3 * persp;
+
+          const u = sx / w;
+          const v = sy / h;
+          const dx = u - rippleX;
+          const dy = v - rippleY;
+          const rDist = Math.sqrt(dx * dx + dy * dy);
+          const shock =
+            rippleStrength > 0.02
+              ? Math.sin(rDist * 20 - (1.4 - rippleStrength) * 9) * rippleStrength * 0.55
+              : 0;
+
+          const depth = (z0 + 1) * 0.5;
+          if (depth > 0.12) {
+            pts.push({
+              x: sx + shock * 5,
+              y: sy + shock * 5,
+              z: z3,
+              r: Math.max(0.9, (1.1 + depth * 2.65) * (1 + shock * 0.4)),
+              a: Math.max(0.12, Math.min(0.96, 0.18 + depth * 0.78)),
+            });
           }
         }
       }
+
+      // Secondary small halftone cluster on the bottom-right (as in Dotify)
+      const scx = w * 0.88;
+      const scy = h * 0.78;
+      const sr = baseR * 0.32;
+      for (let i = 1; i < 8; i++) {
+        const phi = (i / 8) * Math.PI;
+        for (let j = 0; j < 12; j++) {
+          const theta = (j / 12) * Math.PI * 2 - t * 0.45;
+          const z0 = Math.sin(phi) * Math.sin(theta);
+          if (z0 > -0.2) {
+            const x3 = Math.sin(phi) * Math.cos(theta) * sr;
+            const y3 = Math.cos(phi) * sr;
+            const depth = (z0 + 1) * 0.5;
+            pts.push({
+              x: scx + x3,
+              y: scy + y3,
+              z: z0 * sr,
+              r: Math.max(0.8, 0.9 + depth * 2.0),
+              a: Math.max(0.12, Math.min(0.85, 0.15 + depth * 0.65)),
+            });
+          }
+        }
+      }
+
+      pts.sort((a, b) => a.z - b.z);
+      for (let k = 0; k < pts.length; k++) {
+        const p = pts[k];
+        ctx.fillStyle = `rgba(255, 255, 255, ${p.a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -295,6 +350,11 @@
     });
 
     document.getElementById('dotify-pill-add')?.addEventListener('click', () => {
+      haptic('LIGHT');
+      document.getElementById('full-add')?.click();
+    });
+    document.getElementById('dotify-mini-add')?.addEventListener('click', (e) => {
+      e.stopPropagation();
       haptic('LIGHT');
       document.getElementById('full-add')?.click();
     });
