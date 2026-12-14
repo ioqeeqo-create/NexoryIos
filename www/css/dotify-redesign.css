@@ -113,8 +113,9 @@ button,
 .dotify-schema-card,
 .dotify-chip,
 .dotify-fp-pill,
-.dotify-lib-tab {
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease !important;
+.dotify-lib-tab,
+.dotify-lib-ctrl-btn {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease !important;
 }
 button:active,
 .tab:active,
@@ -123,8 +124,9 @@ button:active,
 .dotify-schema-card:active,
 .dotify-chip:active,
 .dotify-fp-pill:active,
-.dotify-lib-tab:active {
-  transform: scale(0.95) !important;
+.dotify-lib-tab:active,
+.dotify-lib-ctrl-btn:active {
+  transform: scale(0.93) !important;
 }
 
 /* Home plaques & section polish */
@@ -469,20 +471,77 @@ body.wave-mood-sheet-open #tab-bar {
   to { transform: rotate(360deg); }
 }
 
+/* Library filter/sort controls, inline import orbit, and empty duck state */
+.dotify-lib-controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.dotify-lib-ctrl-btn {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font-family: var(--dotify-font);
+  font-size: 13px;
+  font-weight: 600;
+}
+.dotify-lib-import-panel {
+  border-radius: 24px;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  text-align: center;
+  margin-bottom: 14px;
+}
+.dotify-empty-duck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px 16px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  margin-bottom: 14px;
+}
+.dotify-empty-duck__title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 8px 0 4px;
+}
+.dotify-empty-duck__sub {
+  font-family: var(--dotify-pixel);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.62);
+  margin: 0;
+}
+
 /* Full Player modes & pills */
 #full-player[data-fp-mode='large'] .full-cover-wrap {
-  width: 100% !important;
-  max-width: 100% !important;
+  width: calc(100% + 36px) !important;
+  max-width: none !important;
   border-radius: 0 !important;
   margin: -16px -18px 8px !important;
-  mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 54%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 54%, transparent 100%);
+}
+#full-player[data-fp-mode='large'] .full-cover-art {
+  height: 44vh !important;
+  border-radius: 0 !important;
 }
 #full-player[data-fp-mode='vinyl'] .full-cover-art {
   border-radius: 50% !important;
   border: 12px solid #0b0b10;
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14), 0 18px 40px rgba(0, 0, 0, 0.65);
   animation: dotifySpinSlow 10s linear infinite;
+  animation-play-state: paused;
+}
+#full-player[data-fp-mode='vinyl'].is-playing .full-cover-art {
+  animation-play-state: running;
 }
 #full-player[data-fp-bg='dim'] .full-player__bg-layer {
   filter: brightness(0.32) !important;

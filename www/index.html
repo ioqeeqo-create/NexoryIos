@@ -189,8 +189,36 @@
             <button type="button" class="dotify-lib-tab is-active" data-lib-filter="all">Все</button>
             <button type="button" class="dotify-lib-tab" data-lib-filter="playlists">Плейлисты</button>
             <button type="button" class="dotify-lib-tab" data-lib-filter="albums">Альбомы</button>
-            <button type="button" class="dotify-lib-tab" id="dotify-lib-sort" data-sort="recent">Сорт: Новые</button>
+            <button type="button" class="dotify-lib-tab" data-lib-filter="import">Импорт</button>
           </div>
+        </div>
+        <div class="dotify-lib-controls">
+          <button type="button" class="dotify-lib-ctrl-btn" id="dotify-lib-filter-btn" data-filter="all">Фильтр: Все</button>
+          <button type="button" class="dotify-lib-ctrl-btn" id="dotify-lib-sort" data-sort="recent">Сортировка: Новые</button>
+        </div>
+        <div class="dotify-lib-import-panel" id="dotify-lib-import-panel" hidden>
+          <div class="dotify-orbit">
+            <div class="dotify-orbit__ring" aria-hidden="true"></div>
+            <img class="dotify-orbit__center" src="assets/dotify/figure.png" alt="Импорт" />
+            <button type="button" class="dotify-orbit__node dotify-orbit__node--n" data-orbit-import>
+              <img src="assets/source-yandex-music.png" alt="Яндекс" />
+            </button>
+            <button type="button" class="dotify-orbit__node dotify-orbit__node--e" data-orbit-import>
+              <img src="assets/source-vk.png" alt="VK" />
+            </button>
+            <button type="button" class="dotify-orbit__node dotify-orbit__node--s" data-orbit-import>
+              <img src="assets/source-soundcloud.png" alt="SoundCloud" />
+            </button>
+            <button type="button" class="dotify-orbit__node dotify-orbit__node--w" data-orbit-import>
+              <img src="assets/nexory-icon.png" alt="Nexory" />
+            </button>
+          </div>
+          <button type="button" class="primary-btn" id="dotify-lib-import-start">Открыть мастер импорта</button>
+        </div>
+        <div class="dotify-empty-duck" id="dotify-lib-empty-duck" hidden>
+          <canvas id="dotify-duck-canvas" width="128" height="128"></canvas>
+          <p class="dotify-empty-duck__title">Пока пусто</p>
+          <p class="dotify-empty-duck__sub">Создайте плейлист или импортируйте треки из сервисов</p>
         </div>
         <div class="playlist-grid" id="library-playlists"></div>
       </section>

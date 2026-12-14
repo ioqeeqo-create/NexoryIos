@@ -259,6 +259,10 @@
         const pct = d > 0 ? Math.min(100, Math.max(0, (audio.currentTime / d) * 100)) : 0;
         fill.style.width = `${pct.toFixed(1)}%`;
       });
+      const fp = document.getElementById('full-player');
+      audio.addEventListener('play', () => fp?.classList.add('is-playing'));
+      audio.addEventListener('pause', () => fp?.classList.remove('is-playing'));
+      audio.addEventListener('ended', () => fp?.classList.remove('is-playing'));
     }
 
     const updateNext = () => {
@@ -381,12 +385,47 @@
       }
     });
 
+    const importPanel = document.getElementById('dotify-lib-import-panel');
+    const emptyDuck = document.getElementById('dotify-lib-empty-duck');
+    const libGrid = document.getElementById('library-playlists');
+
+    const syncLibraryEmpty = (tabId) => {
+      if (!emptyDuck || !libGrid) return;
+      const isImport = tabId === 'import';
+      if (importPanel) importPanel.hidden = !isImport;
+      if (isImport) {
+        emptyDuck.hidden = true;
+        return;
+      }
+      const hasItems = libGrid.children.length > 0;
+      emptyDuck.hidden = hasItems && tabId !== 'albums';
+    };
+
     document.querySelectorAll('[data-lib-filter]').forEach((b) => {
       b.addEventListener('click', () => {
         haptic('SELECTION');
         document.querySelectorAll('[data-lib-filter]').forEach((x) => x.classList.remove('is-active'));
         b.classList.add('is-active');
+        syncLibraryEmpty(b.dataset.libFilter);
       });
+    });
+
+    document.querySelectorAll('[data-orbit-import], #dotify-lib-import-start').forEach((el) => {
+      el.addEventListener('click', () => {
+        haptic('MEDIUM');
+        document.getElementById('btn-import-open')?.click();
+      });
+    });
+
+    const filterBtn = document.getElementById('dotify-lib-filter-btn');
+    filterBtn?.addEventListener('click', () => {
+      haptic('SELECTION');
+      const modes = ['all', 'yandex', 'vk', 'sc'];
+      const labels = { all: 'Все', yandex: 'Яндекс', vk: 'VK', sc: 'SC' };
+      const cur = filterBtn.dataset.filter || 'all';
+      const next = modes[(modes.indexOf(cur) + 1) % modes.length];
+      filterBtn.dataset.filter = next;
+      filterBtn.textContent = `Фильтр: ${labels[next]}`;
     });
 
     const sortBtn = document.getElementById('dotify-lib-sort');
@@ -394,13 +433,65 @@
       haptic('SELECTION');
       const next = sortBtn.dataset.sort === 'recent' ? 'alpha' : 'recent';
       sortBtn.dataset.sort = next;
-      sortBtn.textContent = next === 'recent' ? 'Сорт: Новые' : 'Сорт: А–Я';
-      const grid = document.getElementById('library-playlists');
-      if (grid && grid.children.length > 1) {
-        const items = Array.from(grid.children);
-        items.reverse().forEach((el) => grid.appendChild(el));
+      sortBtn.textContent = next === 'recent' ? 'Сортировка: Новые' : 'Сортировка: А–Я';
+      if (libGrid && libGrid.children.length > 1) {
+        const items = Array.from(libGrid.children);
+        items.reverse().forEach((el) => libGrid.appendChild(el));
       }
     });
+
+    // Offline Lottie duck.json metadata + animated canvas duck for empty states
+    const duckCanvas = document.getElementById('dotify-duck-canvas');
+    if (duckCanvas) {
+      fetch('assets/dotify/duck.json')
+        .then((r) => r.json())
+        .catch(() => null)
+        .finally(() => {
+          const ctx = duckCanvas.getContext('2d');
+          if (!ctx) return;
+          let dt = 0;
+          const drawDuck = () => {
+            dt += 0.06;
+            const w = duckCanvas.width;
+            const h = duckCanvas.height;
+            ctx.clearRect(0, 0, w, h);
+            const bob = Math.sin(dt) * 4;
+            ctx.save();
+            ctx.translate(w / 2, h / 2 + bob);
+            // Body
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.ellipse(0, 14, 30, 22, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Head
+            ctx.beginPath();
+            ctx.arc(-6, -14, 18, 0, Math.PI * 2);
+            ctx.fill();
+            // Beak
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath();
+            ctx.ellipse(-25, -12, 10, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Eye
+            ctx.fillStyle = '#09090b';
+            ctx.beginPath();
+            ctx.arc(-11, -18, 3, 0, Math.PI * 2);
+            ctx.fill();
+            // Wing wave
+            ctx.fillStyle = '#eab308';
+            ctx.save();
+            ctx.translate(6, 12);
+            ctx.rotate(Math.sin(dt * 1.5) * 0.25);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 14, 9, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            ctx.restore();
+            requestAnimationFrame(drawDuck);
+          };
+          requestAnimationFrame(drawDuck);
+        });
+    }
 
     bindHaptics();
     startWaveCanvas();
