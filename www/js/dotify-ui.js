@@ -199,74 +199,92 @@
       }
     });
 
-    const smoothstep = (e0, e1, x) => {
-      const v = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
-      return v * v * (3 - 2 * v);
+    const smooth = (a, b, x) => {
+      const u = Math.max(0, Math.min(1, (x - a) / (b - a)));
+      return u * u * (3 - 2 * u);
     };
 
-    function frame() {
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
+    let side = 0;
+    let step = 0;
+    let pts = [];
+    let tAcc = 0;
+    let lastNow = performance.now();
 
+    const layoutGrid = () => {
+      const rect = canvas.getBoundingClientRect();
+      side = Math.min(rect.width || 255, rect.height || 255);
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round((rect.width || side) * dpr);
+      canvas.height = Math.round((rect.height || side) * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const cw = rect.width || side;
+      const ch = rect.height || side;
+      step = side / 51;
+      pts = [];
+      for (let j = -25; j <= 25; j++) {
+        for (let i = -25; i <= 25; i++) {
+          pts.push([i * step + cw / 2, j * step + ch / 2, i / 25, j / 25]);
+        }
+      }
+    };
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(layoutGrid).observe(canvas);
+    }
+    layoutGrid();
+
+    function frame(now) {
+      const dt = Math.min(0.05, (now - lastNow) * 0.001);
+      lastNow = now;
       const playing = audio && !audio.paused;
-      t += playing ? 0.045 : 0.015;
+      tAcc += dt * (playing ? 1.85 : 1.0);
+      const t = tAcc;
       rippleStrength *= 0.91;
 
-      // 2D Terminal Dot-Matrix Circle: uniform white dots in center, smoothly shrinking & slightly greying at edges
-      const cols = 30;
-      const rows = 20;
-      const cellW = w / cols;
-      const cellH = h / rows;
-      const cx = w * 0.5;
-      const cy = h * 0.5;
-      const maxR = Math.min(w, h) * 0.44;
-      const dotMax = Math.min(cellW, cellH) * 0.36;
+      const rect = canvas.getBoundingClientRect();
+      const cw = rect.width || side;
+      const ch = rect.height || side;
+      ctx.clearRect(0, 0, cw, ch);
 
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const px = (c + 0.5) * cellW;
-          const py = (r + 0.5) * cellH;
-          const dx = px - cx;
-          const dy = py - cy;
-          const angle = Math.atan2(dy, dx);
+      const balls = [];
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI * 2) / 3 + t * 0.42;
+        const orbit =
+          0.3 +
+          0.12 * Math.sin(t * 0.83 + i * 2.1) +
+          0.07 * Math.cos(t * 0.51 - i);
+        balls.push([
+          orbit * Math.cos(a) + 0.11 * Math.sin(t * 0.66 + i * 1.7),
+          orbit * Math.sin(a) + 0.08 * Math.cos(t * 0.73 + i * 2),
+          0.255 + 0.045 * Math.sin(t * 0.91 + i * 2.4) + (playing ? 0.025 : 0),
+          0.5 + 0.5 * Math.sin(t * 0.7 + i * 2.1),
+        ]);
+      }
 
-          // Gentle organic edge breathing
-          const edgeWave =
-            1 +
-            0.07 * Math.sin(angle * 3 + t * 1.4) +
-            0.04 * Math.cos(angle * 5 - t * 1.1) +
-            (playing ? 0.06 * Math.sin(angle * 2 + t * 2.8) : 0);
-
-          const normDist = Math.sqrt(dx * dx + dy * dy) / (maxR * edgeWave);
-          if (normDist > 1.02) continue;
-
-          // Center (0..0.52): uniform size; Edges (0.52..1.02): smoothly shrink
-          const edgeFalloff = 1 - smoothstep(0.52, 1.02, normDist);
-
-          // Touch ripple across 2D grid
-          const u = px / w;
-          const v = py / h;
-          const rdx = u - rippleX;
-          const rdy = v - rippleY;
-          const rDist = Math.sqrt(rdx * rdx + rdy * rdy);
-          const shock =
-            rippleStrength > 0.02
-              ? Math.sin(rDist * 22 - (1.35 - rippleStrength) * 9) * rippleStrength * 0.32
-              : 0;
-
-          const radius = Math.max(0.55, dotMax * (0.18 + 0.82 * edgeFalloff) * (1 + shock));
-
-          // Color channel: pure white in center, slightly greyer only on outer/distant edges (very little grey)
-          const farFactor = smoothstep(0.62, 1.02, normDist);
-          const ch = Math.round(255 - farFactor * 58); // 255 -> ~197
-          const alpha = Math.max(0.22, Math.min(0.98, 0.25 + 0.73 * edgeFalloff));
-
-          ctx.fillStyle = `rgba(${ch}, ${ch}, ${ch}, ${alpha.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(px, py, radius, 0, Math.PI * 2);
-          ctx.fill();
+      for (let k = 0; k < pts.length; k++) {
+        const [px, py, x, y] = pts[k];
+        let field = 0;
+        let depth = 0;
+        for (let i = 0; i < 3; i++) {
+          const [bx, by, r, z] = balls[i];
+          const d = ((x - bx) ** 2 + (y - by) ** 2) / (r * r);
+          const f = Math.exp(-d * 1.15);
+          field += f;
+          depth += f * z;
         }
+        if (rippleStrength > 0.02) {
+          const rx = rippleX * 2 - 1;
+          const ry = rippleY * 2 - 1;
+          const rd = Math.sqrt((x - rx) ** 2 + (y - ry) ** 2);
+          field += Math.exp(-rd * rd * 10) * rippleStrength * 0.28;
+        }
+        const scale = smooth(0.23, 0.48, field);
+        if (scale < 0.015) continue;
+        const gray = Math.round(255 - 34 * (depth / field) ** 2);
+        ctx.fillStyle = `rgb(${gray},${gray},${gray})`;
+        ctx.beginPath();
+        ctx.arc(px, py, step * 0.42 * scale, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       requestAnimationFrame(frame);
