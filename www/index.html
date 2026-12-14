@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#020617" />
   <title>Nexory</title>
   <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/dotify-redesign.css" />
 </head>
 <body>
   <div id="splash" class="splash" aria-hidden="true">
@@ -72,7 +73,10 @@
         <div id="gateway-banner" class="status-banner" hidden></div>
         <div class="home-hero">
           <div class="home-wave-shell ui-shell">
-          <div class="wave-row" id="wave-row">
+          <div class="wave-row dotify-wave-hero" id="wave-row">
+            <div class="dotify-wave-canvas-wrap" aria-hidden="true">
+              <canvas id="dotify-wave-canvas" width="340" height="205"></canvas>
+            </div>
             <div class="wave-row__main">
               <button type="button" class="wave-row__play" id="btn-wave-play" aria-label="Моя волна">
                 <span id="wave-play-btn"><span data-icon="play" data-icon-class="ui-icon"></span></span>
@@ -181,7 +185,12 @@
         </button>
         <div class="lib-toolbar ui-shell lib-toolbar--shell">
           <button type="button" class="lib-tool-btn" id="btn-create-playlist" aria-label="Создать" data-icon="plus"></button>
-          <span class="lib-pill lib-pill--active">Плейлисты</span>
+          <div class="dotify-lib-tabs" id="dotify-lib-tabs">
+            <button type="button" class="dotify-lib-tab is-active" data-lib-filter="all">Все</button>
+            <button type="button" class="dotify-lib-tab" data-lib-filter="playlists">Плейлисты</button>
+            <button type="button" class="dotify-lib-tab" data-lib-filter="albums">Альбомы</button>
+            <button type="button" class="dotify-lib-tab" id="dotify-lib-sort" data-sort="recent">Сорт: Новые</button>
+          </div>
         </div>
         <div class="playlist-grid" id="library-playlists"></div>
       </section>
@@ -196,6 +205,65 @@
         </div>
 
         <div id="settings-custom" class="settings-pane">
+          <div class="settings-group">
+            <h3 class="settings-label">Пресеты Dotify</h3>
+            <div class="dotify-theme-schematics" id="dotify-theme-schematics">
+              <button type="button" class="dotify-schema-card is-active" data-dotify-theme-pick="amoled">
+                <div class="dotify-schema-preview" style="background:#000000;border:1px solid rgba(255,255,255,0.14)">
+                  <div class="dotify-schema-bar" style="background:#ffffff"></div>
+                  <div class="dotify-schema-pill" style="background:rgba(255,255,255,0.16)"></div>
+                </div>
+                <span>AMOLED</span>
+              </button>
+              <button type="button" class="dotify-schema-card" data-dotify-theme-pick="dark">
+                <div class="dotify-schema-preview" style="background:#0b0c16;border:1px solid rgba(255,255,255,0.12)">
+                  <div class="dotify-schema-bar" style="background:#c084fc"></div>
+                  <div class="dotify-schema-pill" style="background:rgba(192,132,252,0.22)"></div>
+                </div>
+                <span>Тёмная</span>
+              </button>
+              <button type="button" class="dotify-schema-card" data-dotify-theme-pick="light">
+                <div class="dotify-schema-preview" style="background:#f4f4f8;border:1px solid rgba(15,23,42,0.14)">
+                  <div class="dotify-schema-bar" style="background:#0f172a"></div>
+                  <div class="dotify-schema-pill" style="background:rgba(15,23,42,0.14)"></div>
+                </div>
+                <span>Светлая</span>
+              </button>
+              <button type="button" class="dotify-schema-card" data-dotify-theme-pick="track">
+                <div class="dotify-schema-preview" style="background:#170a24;border:1px solid rgba(232,121,249,0.25)">
+                  <div class="dotify-schema-bar" style="background:#e879f9"></div>
+                  <div class="dotify-schema-pill" style="background:rgba(232,121,249,0.22)"></div>
+                </div>
+                <span>Трек</span>
+              </button>
+            </div>
+          </div>
+          <div class="settings-group">
+            <h3 class="settings-label">Шрифт и масштаб</h3>
+            <div class="dotify-chip-row" id="dotify-font-picks">
+              <button type="button" class="dotify-chip is-active" data-dotify-font="medeo-sans">Medeo Sans</button>
+              <button type="button" class="dotify-chip" data-dotify-font="medeo-mono">Medeo Mono</button>
+              <button type="button" class="dotify-chip" data-dotify-font="medeo-pixel">Medeo Pixel</button>
+              <button type="button" class="dotify-chip" data-dotify-font="system">Системный</button>
+            </div>
+            <div class="dotify-chip-row" id="dotify-scale-picks">
+              <button type="button" class="dotify-chip" data-dotify-scale="0.9">90%</button>
+              <button type="button" class="dotify-chip is-active" data-dotify-scale="1">100%</button>
+              <button type="button" class="dotify-chip" data-dotify-scale="1.1">110%</button>
+              <button type="button" class="dotify-chip" data-dotify-scale="1.2">120%</button>
+            </div>
+          </div>
+          <div class="settings-group">
+            <h3 class="settings-label">Стекло док-бара</h3>
+            <label class="dotify-range-row">
+              <span>Blur: <strong id="dotify-blur-val">28px</strong></span>
+              <input type="range" id="dotify-blur-range" min="0" max="48" value="28" />
+            </label>
+            <label class="dotify-range-row">
+              <span>Прозрачность: <strong id="dotify-alpha-val">72%</strong></span>
+              <input type="range" id="dotify-alpha-range" min="20" max="95" value="72" />
+            </label>
+          </div>
           <div class="settings-group">
             <h3 class="settings-label">Тема</h3>
             <div class="theme-cards" id="theme-grid"></div>
@@ -299,11 +367,15 @@
         <button type="button" class="icon-btn icon-btn--sm mini-ctrl" id="mini-next" data-icon="skip-forward" aria-label="Вперёд"></button>
       </div>
     </div>
+    <div class="dotify-mini-progress" aria-hidden="true">
+      <div class="dotify-mini-progress__fill" id="dotify-mini-progress"></div>
+    </div>
   </footer>
 
     <nav class="tab-bar" id="tab-bar">
       <button type="button" class="tab tab--active" data-tab="home" data-icon="home"><span>Главная</span></button>
       <button type="button" class="tab" data-tab="library" data-icon="library"><span>Библиотека</span></button>
+      <button type="button" class="tab" data-tab="search" data-icon="search"><span>Поиск</span></button>
       <button type="button" class="tab" data-tab="settings" data-icon="settings"><span>Настройки</span></button>
     </nav>
 
@@ -360,6 +432,32 @@
           <button type="button" class="icon-btn icon-btn--xl" id="full-play" data-icon="play"></button>
           <button type="button" class="icon-btn icon-btn--lg" id="full-next" data-icon="skip-forward"></button>
           <button type="button" class="icon-btn" id="full-repeat" data-icon="repeat" aria-label="Repeat"></button>
+        </div>
+        <div class="dotify-fp-next" id="dotify-fp-next-capsule">
+          <span>Далее:</span>
+          <strong id="dotify-fp-next-text">Моя волна</strong>
+        </div>
+        <div class="dotify-fp-pills">
+          <button type="button" class="dotify-fp-pill" id="dotify-pill-add">+</button>
+          <button type="button" class="dotify-fp-pill" id="dotify-pill-like">♥</button>
+          <button type="button" class="dotify-fp-pill" id="dotify-pill-download" data-icon="download" aria-label="Скачать"></button>
+          <button type="button" class="dotify-fp-pill" id="dotify-pill-lyrics">T</button>
+          <button type="button" class="dotify-fp-pill" id="dotify-pill-opts" data-icon="gauge" aria-label="Настройки плеера"></button>
+        </div>
+        <div class="dotify-fp-drawer" id="dotify-fp-drawer" hidden>
+          <p class="dotify-fp-drawer__title">Режим отображения</p>
+          <div class="dotify-chip-row">
+            <button type="button" class="dotify-chip is-active" data-fp-mode-pick="large">Большой</button>
+            <button type="button" class="dotify-chip" data-fp-mode-pick="standard">Стандартный</button>
+            <button type="button" class="dotify-chip" data-fp-mode-pick="vinyl">Пластинка</button>
+          </div>
+          <p class="dotify-fp-drawer__title">Фон плеера</p>
+          <div class="dotify-chip-row" style="margin-bottom:0">
+            <button type="button" class="dotify-chip is-active" data-fp-bg-pick="blob">Пятно</button>
+            <button type="button" class="dotify-chip" data-fp-bg-pick="blur">Размытие</button>
+            <button type="button" class="dotify-chip" data-fp-bg-pick="dim">Затемнение</button>
+            <button type="button" class="dotify-chip" data-fp-bg-pick="animated">Анимированный</button>
+          </div>
         </div>
       </div>
       </div>
@@ -422,12 +520,19 @@
           <h1 class="import-flow__title pixel-text">Импортировать из сервиса</h1>
           <p class="import-flow__sub">Создайте плейлист или импортируйте из сервиса</p>
         </header>
-        <div class="import-transfer" id="import-transfer">
-          <div class="import-transfer__logo import-transfer__logo--from">
-            <img id="import-logo-from" src="assets/source-yandex-music.png" alt="" />
+        <div class="dotify-orbit" id="import-transfer">
+          <div class="dotify-orbit__ring" aria-hidden="true"></div>
+          <img class="dotify-orbit__center" src="assets/dotify/figure.png" alt="Импорт" />
+          <div class="dotify-orbit__node dotify-orbit__node--n">
+            <img id="import-logo-from" src="assets/source-yandex-music.png" alt="Яндекс" />
           </div>
-          <span class="import-transfer__arrow" data-icon="arrow-left-right" data-icon-class="ui-icon"></span>
-          <div class="import-transfer__logo import-transfer__logo--to">
+          <div class="dotify-orbit__node dotify-orbit__node--e">
+            <img src="assets/source-vk.png" alt="VK" />
+          </div>
+          <div class="dotify-orbit__node dotify-orbit__node--s">
+            <img src="assets/source-soundcloud.png" alt="SoundCloud" />
+          </div>
+          <div class="dotify-orbit__node dotify-orbit__node--w">
             <img src="assets/nexory-icon.png" alt="Nexory" />
           </div>
         </div>
@@ -630,5 +735,6 @@
   <script src="js/player.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/dotify-ui.js"></script>
 </body>
 </html>
